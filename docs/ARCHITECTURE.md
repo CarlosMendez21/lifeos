@@ -77,6 +77,26 @@ Flujo en producción: el navegador carga la SPA compilada (`apps/web/dist`) serv
 - **Estado de UI:** Zustand para estado efímero (sidebar, diálogos); los datos de servidor nunca se duplican en stores.
 - **Confirmaciones:** todas las acciones destructivas piden confirmación en un diálogo (y la restauración exige escribir `RESTAURAR`).
 
+## Aplicación de escritorio (LifeOS.exe) y logos
+
+El ejecutable se construye con `scripts/build-exe.mjs` (`npm run exe`):
+
+1. **Web**: `npm run build -w @lifeos/web` genera `apps/web/dist` (logos, `favicon.ico`, iconos PWA y `manifest.webmanifest`).
+2. **Servidor**: esbuild empaqueta `apps/api/src/server.ts` en un único CJS (`build/exe/lifeos-server.cjs`) resolviendo `@prisma/client` al cliente generado en `node_modules/.prisma/client`.
+3. **Recursos**: se copian al paquete la web (`web/**`), `prisma/init.sql` (generado con `prisma migrate diff --from-empty --to-schema-datamodel`), `schema.prisma` y el motor `query_engine-windows.dll.node`.
+4. **pkg** (`@yao-pkg/pkg`, objetivo `node22-win-x64`, compresión GZip) incrusta el bundle y los recursos en un snapshot de solo lectura y añade el runtime de Node.
+5. **resedit** incrusta `build/brand/LifeOS.ico`, los metadatos de versión (ProductName LifeOS, 1.0.0.0) y se cambia el subsistema PE a `IMAGE_SUBSYSTEM_WINDOWS_GUI` (sin ventana de consola).
+
+Comportamiento en tiempo de ejecución (`apps/api/src/env.ts`, `desktop.ts`, `schema.ts`, `server.ts`):
+
+- **Detección**: `IS_PACKAGED` (`process.pkg`) activa el modo escritorio; `data/` se resuelve junto a `LifeOS.exe` (`APP_DIR`), salvo `LIFEOS_DATA_DIR`. No se lee `.env`.
+- **Base de datos**: si no existe `data/lifeos.db`, `ensureSchema()` ejecuta `prisma/init.sql`; después `ensureDefaults()` crea perfil, ajustes, widgets, categorías y ejercicios. `env.ts` extrae el motor de Prisma y el esquema a `data/runtime/` y fija `PRISMA_QUERY_ENGINE_LIBRARY` (el snapshot es de solo lectura). `data/runtime/` es caché regenerable.
+- **Web**: la SPA y sus assets se sirven leyendo el snapshot con `fs.readFileSync` y una tabla MIME propia (con `cache-control` inmutable para `assets/` y fallback a `index.html`), porque `@fastify/static` no está pensado para rutas de snapshot.
+- **Ventana**: al escuchar en 8787, `openAppWindow()` lanza Edge/Chrome/Brave con `--app=http://127.0.0.1:8787 --window-size=1480,940` (ventana sin pestañas, con el favicon como icono). Si no hay navegador Chromium, abre el navegador predeterminado.
+- **Instancia única**: si el puerto está ocupado y `/api/health` responde, la segunda instancia solo abre la ventana y termina.
+- **Cierre y registro**: `POST /api/shutdown` (solo con `IS_PACKAGED`) termina el proceso tras responder; la interfaz muestra «LifeOS se ha cerrado». Sin consola, `console.*` y los errores se escriben en `data/lifeos.log`. `GET /api/meta` expone `packaged: true` y la barra lateral muestra «Salir de LifeOS».
+- **Logos**: `npm run brand` (`scripts/build-brand.mjs`) parte de `assets/brand/icon-source.jpg` y genera con sharp los PNG redondeados (favicon 16–64 + favicon.ico, apple-touch 180, iconos 192/512 y maskable 512) y `build/brand/LifeOS.ico` (16–256). La web usa `/icons/icon-192.png` en la barra lateral y el onboarding, y declara el manifest PWA (instalable desde el navegador).
+
 ## Fórmulas documentadas
 
 Todas las fórmulas de indicadores se calculan en el servidor (`services/dashboard.ts`) y se describen en la propia interfaz («Más información»). **No existe un índice de bienestar inventado**: el «Cumplimiento medio» es una media aritmética de objetivos medibles.

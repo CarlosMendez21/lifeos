@@ -28,6 +28,12 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 - [x] **Onboarding** obligatorio en 4 pasos con primer registro opcional (incluye conversión lb→kg).
 - [x] Página 404.
 
+### App de escritorio y logos
+- [x] **`LifeOS.exe`**: ejecutable único de Windows (66,7 MB, sin necesidad de Node) con servidor Fastify + Prisma + web compilada + runtime Node 22 (`@yao-pkg/pkg`, GZip). Se abre con doble clic en una ventana de app (Edge/Chrome `--app`), instancia única, cierre limpio con «Salir de LifeOS», log en `data/lifeos.log`.
+- [x] **Primer arranque autónomo**: crea `data/lifeos.db` con `init.sql` generado por Prisma, extrae el motor a `data/runtime/` y aplica valores por defecto.
+- [x] **Icono y metadatos del ejecutable**: icono LifeOS en 7 tamaños (16–256 px), nombre de producto, versión 1.0.0.0 y subsistema ventana (sin consola) con `resedit`.
+- [x] **Logos**: icono de marca generado y procesado con sharp (`assets/brand/icon-source.jpg` → `npm run brand`): favicon.ico, favicon-32, apple-touch, iconos 192/512/maskable, `manifest.webmanifest` y logo en barra lateral y onboarding.
+
 ### Calidad, datos y herramientas
 - [x] `packages/shared`: fechas, dinero en céntimos, finanzas, inversiones, hábitos, entrenamientos, analítica y esquemas Zod — **71 pruebas**.
 - [x] API: **21 pruebas** (hábitos, finanzas, notificaciones, CRUD y búsqueda, salud...).
@@ -48,9 +54,12 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 | API real en 8787: health, meta, dashboard, `/` y ruta SPA | Correcto |
 | Revisión funcional de API en demo (60 comprobaciones) | 60/60 correctas: lectura de todos los módulos, dashboard en 7 períodos, notificaciones (generar, leer, descartar, read-all), CRUD y validaciones (400), export JSON/CSV/SQLite, restauración ida y vuelta, rechazo de copias inválidas y de restauración sin confirmar |
 | Pruebas de scripts de copia | `npm run backup` real y demo crean instantáneas; `restore --demo` restaura; la restauración se niega con la app en marcha |
-| Interfaz en navegador (Chromium local) | Cargadas sin errores de consola: onboarding en 8787; dashboard, hábitos, calendario (FullCalendar), finanzas, estudios, búsqueda y configuración en 8788 |
+| Interfaz en navegador (Chromium local) | Cargadas sin errores de consola: onboarding en 8787; dashboard, hábitos, calendario (FullCalendar), finanzas, estudios, búsqueda y configuración en 8788. Logo nuevo visible en onboarding; iconos y manifest enlazados en el HTML |
+| `npm run exe` | Correcto: `LifeOS.exe` 66,7 MB; icono incrustado (7 tamaños), versión 1.0.0.0 verificada con PowerShell, subsistema PE 2 (GUI) |
+| Prueba aislada de `LifeOS.exe` (datos temporales, puerto 8790) | **18/18** correctas: arranque en 1,1 s, creación de BD y motor, `packaged:true`, web y assets del snapshot, API CRUD/export, `/api/shutdown`, persistencia tras segundo arranque |
+| Instancia única y datos reales con `LifeOS.exe` | Segunda instancia detecta la primera y sale con código 0; sobre `data/lifeos.db` real en 8787 responde con onboarding pendiente intacto |
 
-**No verificado:** no se ha hecho una prueba manual clic a clic de todos los formularios y flujos de edición en todos los tamaños de pantalla, ni prueba en otros navegadores/sistemas distintos de Windows. El lanzador `.cmd` no se ha ejecutado con doble clic (sí sus comandos equivalentes).
+**No verificado:** no se ha hecho una prueba manual clic a clic de todos los formularios y flujos de edición en todos los tamaños de pantalla, ni prueba en otros navegadores/sistemas distintos de Windows. El lanzador `.cmd` no se ha ejecutado con doble clic (sí sus comandos equivalentes). La ventana de app del `.exe` se ha validado por código y detección del navegador, pero no se ha comprobado visualmente su apertura en el escritorio; el botón «Salir de LifeOS» se ha probado por su endpoint `/api/shutdown`, no con clic en la interfaz.
 
 ## Limitaciones conocidas
 
@@ -62,6 +71,9 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 - Los hábitos «veces por semana» no aparecen en el mapa de calor diario (no tienen día asignado).
 - El idioma de la interfaz es español; el formato regional admite es-ES, en-US y en-GB.
 - Sin integraciones con bancos, wearables ni calendarios externos; sin IA/chatbots (por requisito).
+- El ejecutable es solo para Windows x64 y no está firmado con certificado de pago (puede mostrar aviso SmartScreen si se copia a otro PC).
+- En la app de escritorio, cerrar la ventana no detiene el servidor: hay que usar «Salir de LifeOS» (o el Administrador de tareas).
+- `LifeOS.exe` guarda el motor de Prisma extraído en `data/runtime/` y el registro en `data/lifeos.log`; no son datos de usuario y se pueden borrar con la app cerrada.
 
 ## Posibles pasos futuros
 

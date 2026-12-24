@@ -4,7 +4,24 @@ LifeOS es una aplicación **local-first** para organizar tu vida en un único da
 
 > Estado: **v1.0.0** — funcional y verificada. Consulta [docs/PROGRESS.md](docs/PROGRESS.md) para el detalle de lo implementado, las pruebas ejecutadas y las limitaciones conocidas.
 
-## Inicio rápido (Windows)
+## Aplicación de escritorio: LifeOS.exe (recomendado)
+
+Haz doble clic en **`C:\LifeOS\LifeOS.exe`**. No hace falta abrir una terminal ni tener Node instalado: el ejecutable (66,7 MB) incluye la aplicación completa (servidor, web compilada, base de datos SQLite y motor de Prisma) y lleva su propio icono.
+
+- Se abre en una **ventana propia de aplicación** (sin pestañas ni barra de direcciones) con el logo de LifeOS en la ventana y en la barra de tareas.
+- La primera vez crea la base de datos en `C:\LifeOS\data\lifeos.db` (junto al ejecutable) y muestra el asistente inicial.
+- Si haces doble clic otra vez con LifeOS ya abierto, solo se abre una ventana nueva (instancia única).
+- Para cerrar la aplicación por completo: **Salir de LifeOS**, al final de la barra lateral.
+- Datos y registro: `data\lifeos.db` y `data\lifeos.log` (misma carpeta `data\` de siempre; se puede copiar o respaldar igual).
+
+Volver a generar el ejecutable tras cambiar el código:
+
+```bash
+npm run exe        # compila la web, empaqueta y crea C:\LifeOS\LifeOS.exe con icono
+npm run brand      # regenera iconos y logos desde assets/brand/icon-source.jpg
+```
+
+## Alternativa: desde el código (Node)
 
 1. Instala [Node.js 20 o superior](https://nodejs.org) (probado con Node 24).
 2. Haz doble clic en **`Iniciar-LifeOS.cmd`** en `C:\LifeOS`.
@@ -43,12 +60,17 @@ Otros scripts: `npm run typecheck`, `npm run test`, `npm run backup`, `npm run r
 - **Búsqueda global**: resultados agrupados por categoría en todos los módulos.
 - **Configuración**: perfil, 4 temas, moneda, idioma, zona horaria, formatos, unidades, objetivos semanales, notificaciones y copias de seguridad (JSON, CSV, SQLite y restauración).
 
+## Logos e identidad
+
+El icono de LifeOS (hoja con forma de L en degradado turquesa sobre azulejo oscuro) está integrado en: el ejecutable `LifeOS.exe` (7 tamaños, de 16 a 256 px), la ventana de la aplicación y la barra de tareas, el favicon del navegador, los iconos PWA (`manifest.webmanifest`), la barra lateral y el asistente inicial. La imagen fuente está en `assets/brand/icon-source.jpg` y los iconos generados en `apps/web/public/`.
+
 ## Tecnologías
 
 - **Frontend** (`apps/web`): React 18 + TypeScript + Vite, Tailwind CSS, componentes estilo shadcn/ui (Radix UI), Lucide, React Router, TanStack Query, React Hook Form + Zod, Recharts, Apache ECharts, FullCalendar, Zustand.
 - **Backend** (`apps/api`): Node.js + TypeScript, Fastify 5, Prisma 6 + SQLite, Zod, tsx.
 - **Compartido** (`packages/shared`): esquemas Zod, fechas, dinero, hábitos, finanzas, entrenamientos y analítica con pruebas unitarias.
 - **Pruebas**: Vitest (71 pruebas en shared, 21 en API).
+- **Empaquetado de escritorio**: `@yao-pkg/pkg` (runtime Node 22), esbuild, resedit (icono, versión y subsistema de ventana), sharp (iconos).
 
 ## Dónde están tus datos
 

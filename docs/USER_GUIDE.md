@@ -2,12 +2,14 @@
 
 ## Primeros pasos
 
-1. Abre LifeOS con `Iniciar-LifeOS.cmd` (o `npm run launch`) y entra en <http://127.0.0.1:8787>.
+1. Haz doble clic en **`LifeOS.exe`** (recomendado): se abre una ventana propia con el logo de LifeOS. También puedes usar `Iniciar-LifeOS.cmd` o `npm run launch` y entrar en <http://127.0.0.1:8787>.
 2. Completa el **asistente inicial**: nombre, moneda, unidad de peso, día de inicio de semana, tema y zona horaria. Puedes añadir un primer hábito, proyecto, asignatura o tu peso de hoy.
 3. Llegarás al **dashboard**. La barra lateral izquierda agrupa los módulos; la barra superior tiene búsqueda global, botón «+» de creación rápida (nueva tarea, evento, nota, hábito, gasto o entrenamiento) y la campana de notificaciones.
 4. Los datos se guardan al instante en tu SQLite local. No hay botón de «guardar todo» ni sincronización externa.
 
 Si es la primera vez que lo pruebas y no quieres llenar tus datos reales, usa `npm run demo` (puerto 8788, base separada con datos ficticios).
+
+**Cerrar LifeOS:** en la app de escritorio, pulsa **Salir de LifeOS** al final de la barra lateral. Detiene el servidor y muestra un aviso de que ya puedes cerrar la ventana. Si solo cierras la ventana, LifeOS queda en segundo plano y el siguiente doble clic en `LifeOS.exe` abre la ventana al instante. En la versión de navegador, `Ctrl+C` en la terminal o cerrar la ventana del lanzador.
 
 ## Inicio (dashboard)
 
@@ -78,6 +80,10 @@ Si es la primera vez que lo pruebas y no quieres llenar tus datos reales, usa `n
 - **Apariencia y preferencias**: 4 temas (Océano, Índigo, Esmeralda, Atardecer), moneda (EUR por defecto), idioma/región, formato de fecha, inicio de semana, unidad de peso y longitud, zona horaria IANA y objetivos semanales de entrenamientos y estudio.
 - **Notificaciones**: interruptores por tipo, antelaciones y permiso del navegador.
 - **Datos y copias de seguridad**: descargar copia JSON, SQLite o CSV por entidad; restaurar un JSON (pide escribir `RESTAURAR`); información de dónde se guardan los datos.
+
+## Instalar como app del navegador (opcional)
+
+Si abres LifeOS en Edge o Chrome (`http://127.0.0.1:8787`), el menú del navegador permite «Instalar esta aplicación» o «Aplicaciones → Instalar LifeOS»: se crea un acceso directo con el logo que abre LifeOS en su propia ventana, sin barra de direcciones. En `LifeOS.exe` esto ya viene incluido.
 
 ## Buenas prácticas
 

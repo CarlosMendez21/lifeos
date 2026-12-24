@@ -20,11 +20,7 @@ const MODULES = [
 ];
 
 function Logo({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      <path d="M41 6C22 7 9 17 9 32c0 4 1 7 3 10 6-13 14-20 25-25-9 6-16 14-21 27 14 2 25-8 25-38Z" fill="rgb(var(--c-primary))" />
-    </svg>
-  );
+  return <img src="/icons/icon-192.png" alt="LifeOS" draggable={false} className={cn('shrink-0 rounded-xl object-cover shadow-[0_6px_18px_-8px_rgba(22,184,166,0.65)] ring-1 ring-white/10', className)} />;
 }
 
 export default function Onboarding() {

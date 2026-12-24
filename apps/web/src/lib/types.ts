@@ -12,6 +12,7 @@ export interface Meta {
   name: string;
   version: string;
   demo: boolean;
+  packaged: boolean;
   today: string;
   timezone: string;
   currency: string;

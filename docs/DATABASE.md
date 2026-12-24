@@ -70,6 +70,10 @@
 - **HabitEntry**: `habitId` (cascada), `date`, `value?`, `completed`, `note?`. Único por `(habitId, date)`; índice por `date`.
 - **HabitReminder**: `habitId` (cascada), `time` (`HH:MM`), `enabled`, `daysOfWeek` (CSV).
 
+## Base de datos en LifeOS.exe
+
+En la app empaquetada la base se crea sola en el primer arranque: `ensureSchema()` ejecuta `prisma/init.sql` (esquema final generado con `prisma migrate diff --from-empty`) si aún no existe la tabla `AppSettings`, y luego `ensureDefaults()` inserta los valores iniciales. La carpeta `data/runtime/` contiene una copia extraída del motor de Prisma y del esquema (caché regenerable) y `data/lifeos.log` el registro de la app. Si sustituyes `data/lifeos.db` por una copia más antigua que no tenga alguna columna nueva, usa la versión de LifeOS correspondiente o aplica las migraciones con `npm run setup`.
+
 ## Respaldo y restauración
 
 - **Export JSON** (`GET /api/backup/export`): incluye todas las colecciones de datos en el orden de `EXPORT_MODELS`, con `meta: { app: "LifeOS", formatVersion: 1, exportedAt, demo }`.

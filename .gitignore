@@ -4,6 +4,8 @@ dist/
 .env
 .env.local
 data/*.db
+data/runtime/
+data/lifeos.log
 data/*.db-journal
 data/*.db-wal
 data/*.db-shm
@@ -14,3 +16,7 @@ backups/*
 .freebuff/
 *.tsbuildinfo
 apps/web/.vite/
+build/
+release/
+/LifeOS.exe
+npm-install*.log

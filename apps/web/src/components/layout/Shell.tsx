@@ -21,6 +21,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  Power,
   Ruler,
   Search,
   Settings,
@@ -33,6 +34,7 @@ import {
 import { toast } from 'sonner';
 import { formatDateLong, cn } from '@/lib/utils';
 import { useApi, useApiMutation, useDebounced, INVALIDATE } from '@/lib/hooks';
+import { api } from '@/lib/api';
 import { useApp } from '@/lib/app-context';
 import { useUiStore } from '@/stores/ui';
 import type { NotificationsResponse, SearchResponse } from '@/lib/types';
@@ -165,16 +167,12 @@ function usePageMeta() {
 
 function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="lifeos-logo" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#2ED3C0" />
-          <stop offset="100%" stopColor="rgb(var(--c-primary))" />
-        </linearGradient>
-      </defs>
-      <path d="M41 6C22 7 9 17 9 32c0 4 1 7 3 10 6-13 14-20 25-25-9 6-16 14-21 27 14 2 25-8 25-38Z" fill="url(#lifeos-logo)" />
-      <path d="M10 43c5-11 12-19 22-25" stroke="#06231f" strokeOpacity="0.35" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-    </svg>
+    <img
+      src="/icons/icon-192.png"
+      alt="LifeOS"
+      draggable={false}
+      className={cn('shrink-0 rounded-xl object-cover shadow-[0_6px_18px_-8px_rgba(22,184,166,0.65)] ring-1 ring-white/10', className)}
+    />
   );
 }
 
@@ -214,6 +212,20 @@ function SidebarArt() {
 function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNavigate?: () => void; onClose?: () => void }) {
   const { pathname } = useLocation();
   const { expandedGroups, toggleGroup, toggleSidebar } = useUiStore();
+  const { meta } = useApp();
+  const [quitBusy, setQuitBusy] = useState(false);
+  const [closed, setClosed] = useState(false);
+
+  const quitApp = async () => {
+    if (quitBusy) return;
+    setQuitBusy(true);
+    try {
+      await api.post('/api/shutdown');
+    } catch {
+      // Si el servidor ya no responde, la app está cerrada igualmente.
+    }
+    setClosed(true);
+  };
 
   const isGroupActive = (entry: NavEntry) => pathname === entry.base || pathname.startsWith(`${entry.base}/`);
 
@@ -411,7 +423,31 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
             </>
           )}
         </NavLink>
+        {meta.packaged && (
+          <button
+            type="button"
+            onClick={quitApp}
+            disabled={quitBusy}
+            title={collapsed ? 'Salir de LifeOS' : 'Cierra el servidor local y la aplicación'}
+            className={cn(
+              'mt-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium text-muted transition-all hover:border-danger/25 hover:bg-danger/10 hover:text-danger disabled:opacity-60',
+              collapsed && 'justify-center px-2',
+            )}
+          >
+            <Power className="size-[19px] shrink-0" />
+            {!collapsed && <span>Salir de LifeOS</span>}
+          </button>
+        )}
       </div>
+      {closed && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 text-center" style={{ backgroundColor: 'rgb(var(--c-bg))' }}>
+          <div className="max-w-sm">
+            <LogoMark className="mx-auto size-16" />
+            <h2 className="mt-4 text-xl font-semibold text-fg">LifeOS se ha cerrado</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">Ya puedes cerrar esta ventana del navegador. Todos tus datos están guardados en <code className="rounded bg-elevated px-1">data/lifeos.db</code>.</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

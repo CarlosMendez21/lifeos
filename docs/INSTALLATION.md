@@ -4,14 +4,28 @@
 
 | Requisito | Detalle |
 | --- | --- |
-| Sistema | Windows 10/11 (principal), macOS o Linux |
-| Node.js | **20 o superior** (desarrollado y probado con Node 24.22.1) |
-| npm | Incluido con Node (probado con npm 11) |
-| Navegador | Chrome, Edge, Firefox o similar actualizado |
-| Espacio en disco | ~500 MB con dependencias; la base de datos ocupa menos de 1 MB típicamente |
-| Conexión | Solo necesaria para instalar dependencias; después la app funciona sin conexión |
+| Sistema | Windows 10/11 (el `.exe` es para Windows 64 bits; el código también funciona en macOS y Linux) |
+| Navegador | Edge o Chrome recomendados (para la ventana de app); cualquier navegador moderno sirve |
+| Para usar `LifeOS.exe` | **Nada más**: no requiere Node ni instalación |
+| Para desarrollar o reconstruir | Node.js **20 o superior** (probado con Node 24.22.1) y npm |
+| Espacio en disco | ~67 MB para `LifeOS.exe`; ~500 MB con dependencias de desarrollo |
+| Conexión | Solo para `npm install` y la primera compilación del `.exe`; la app funciona sin conexión |
 
-## Instalación en Windows (recomendada)
+## Uso directo: LifeOS.exe (recomendado)
+
+1. Haz doble clic en **`C:\LifeOS\LifeOS.exe`**.
+2. La primera vez tarda un par de segundos en preparar la base de datos (se crea `data\lifeos.db` junto al ejecutable) y se abre una **ventana propia de aplicación** con el icono de LifeOS (sin pestañas ni barra de direcciones, usando Edge o Chrome). Si no hay ninguno, se abre el navegador predeterminado en `http://127.0.0.1:8787`.
+3. Completa el asistente inicial. A partir de ahí, cada doble clic abre la app al instante.
+4. Si haces doble clic con LifeOS ya en marcha, solo se abre otra ventana (no se lanza un segundo servidor).
+5. Para **cerrar LifeOS por completo**, pulsa **Salir de LifeOS** al final de la barra lateral (detiene el servidor y muestra un aviso de cierre). Cerrar solo la ventana deja el servidor en segundo plano para que el siguiente doble clic sea inmediato; si quieres forzar el cierre, usa el Administrador de tareas o `taskkill /IM LifeOS.exe /F`.
+
+Notas:
+- El ejecutable no está firmado con un certificado de pago. En **este** equipo (creado localmente) Windows no suele mostrar avisos; si copias el `.exe` a otro PC, SmartScreen puede pedir confirmar «Más información → Ejecutar de todas formas».
+- Configuración opcional por variables de entorno: `PORT` (por defecto 8787), `LIFEOS_DATA_DIR` (carpeta de datos; por defecto `data\` junto al `.exe`), `LIFEOS_NO_WINDOW=1` (no abre la ventana; útil para pruebas).
+- Registro de la app: `data\lifeos.log` (la app de ventana no muestra consola).
+- Los datos y copias siguen en `data\` y `backups\`; la exportación/restauración desde Configuración funciona igual.
+
+## Alternativa: desde el código (Node)
 
 1. Instala Node.js desde <https://nodejs.org> (versión LTS 20 o superior). Comprueba en una terminal:
    ```bash
@@ -65,6 +79,21 @@ npm run launch    # compila si falta dist, inicia el servidor y abre el navegado
 ```
 
 `apps/api/src/app.ts` sirve `apps/web/dist` con fallback a `index.html` para las rutas del cliente (SPA).
+
+## Reconstruir LifeOS.exe y los iconos
+
+```bash
+npm run brand     # regenera iconos web/PWA/favicon y build/brand/LifeOS.ico desde assets/brand/icon-source.jpg
+npm run exe       # compila la web, empaqueta servidor + recursos, incrusta icono/versión y crea C:\LifeOS\LifeOS.exe
+```
+
+`npm run exe` necesita las dependencias instaladas (`npm install`) y, la primera vez, conexión a Internet para que `pkg` descargue el runtime base de Node 22 (queda en caché). El script:
+- Genera `build/exe/lifeos-server.cjs` con esbuild (incluye Prisma Client).
+- Genera `build/exe/prisma/init.sql` con `prisma migrate diff --from-empty` para crear el esquema en el primer arranque.
+- Empaqueta con `@yao-pkg/pkg` (Node 22, Windows x64, comprimido GZip) la web (`web/**`), el esquema, el SQL inicial y el motor `query_engine-windows.dll.node`.
+- Aplica con `resedit` el icono (`build/brand/LifeOS.ico`), los metadatos de versión y cambia el subsistema PE a ventana (sin consola).
+
+Si el puerto 8787 está ocupado por el servidor de desarrollo, ciérralo antes de abrir `LifeOS.exe` (o ambos comparten instancia si es la misma app).
 
 ## Entorno de demostración
 
@@ -125,7 +154,11 @@ PORT="8787"
 
 | Síntoma | Causa probable | Solución |
 | --- | --- | --- |
-| «No se ha encontrado Node.js» al abrir el `.cmd` | Node no está en el PATH | Instala Node 20+ y cierra y abre la ventana |
+| Al hacer doble clic en `LifeOS.exe` no aparece nada | Puertos ocupados por otro programa o error al arrancar | Revisa `data\lifeos.log`; cierra el programa que use el 8787 o define `PORT` |
+| SmartScreen avisa al abrir el `.exe` en otro PC | Ejecutable sin firma de pago | «Más información → Ejecutar de todas formas» (el archivo es local y no descarga nada) |
+| Cierro la ventana y el proceso sigue | El servidor queda en segundo plano para reapertura instantánea | Pulsa «Salir de LifeOS» en la barra lateral o `taskkill /IM LifeOS.exe /F` |
+| Quiero empezar de cero con el `.exe` | Datos antiguos | Cierra LifeOS, guarda/renombra `data\lifeos.db` y vuelve a abrir `LifeOS.exe` (se crea una BD nueva) |
+| «No se ha encontrado Node.js» al abrir el `.cmd` | Node no está en el PATH | Instala Node 20+ y cierra y abre la ventana (o usa `LifeOS.exe`) |
 | La web carga pero muestra «No se pudo iniciar LifeOS» | La API no está en marcha | Ejecuta `npm run launch` o `npm run dev`; comprueba `http://127.0.0.1:8787/api/health` |
 | `EADDRINUSE` en el puerto 8787 | Otro proceso usa el puerto | Cierra la otra instancia de LifeOS o cambia `PORT` en `apps/api/.env` |
 | `@prisma/client` no generado | Falta generar el cliente | `npm run setup` o `npm run db:generate` |

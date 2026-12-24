@@ -4,7 +4,7 @@ import { dashboardUpdateSchema, quickNoteSchema, settingsUpdateSchema, todayISO,
 import { registerCrud } from '../lib/crud';
 import { emptyToNull, HttpError, parseWith } from '../lib/errors';
 import { buildDashboard } from '../services/dashboard';
-import { IS_DEMO } from '../env';
+import { IS_DEMO, IS_PACKAGED } from '../env';
 
 function validTimeZone(tz: string): boolean {
   try {
@@ -23,6 +23,7 @@ export async function registerCoreRoutes(app: FastifyInstance, prisma: PrismaCli
       name: 'LifeOS',
       version: '1.0.0',
       demo: IS_DEMO,
+      packaged: IS_PACKAGED,
       today: todayISO(tz),
       timezone: tz,
       currency: settings?.currency || 'EUR',
@@ -30,6 +31,13 @@ export async function registerCoreRoutes(app: FastifyInstance, prisma: PrismaCli
       weightUnit: settings?.weightUnit || 'kg',
       weekStartsOn: settings?.weekStartsOn ?? 1,
     };
+  });
+
+  // Cierre limpio desde la interfaz (solo en la app de escritorio empaquetada).
+  app.post('/api/shutdown', async () => {
+    if (!IS_PACKAGED) throw new HttpError(400, 'Cerrar LifeOS solo está disponible en la aplicación de escritorio.');
+    setTimeout(() => process.exit(0), 300);
+    return { ok: true };
   });
 
   app.get('/api/profile', async () => prisma.userProfile.findUnique({ where: { id: 'default' } }));
