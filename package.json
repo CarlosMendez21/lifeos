@@ -1,0 +1,30 @@
+{
+  "name": "lifeos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LifeOS — Personal Life Management & Analytics Platform (local-first)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm run dev -w @lifeos/api\" \"npm run dev -w @lifeos/web\"",
+    "build": "npm run build -w @lifeos/web && npm run build -w @lifeos/api",
+    "start": "npm run start -w @lifeos/api",
+    "launch": "node scripts/launch.mjs",
+    "typecheck": "npm run typecheck -w @lifeos/shared && npm run typecheck -w @lifeos/api && npm run typecheck -w @lifeos/web",
+    "test": "npm run test -w @lifeos/shared && npm run test -w @lifeos/api",
+    "db:generate": "npm run db:generate -w @lifeos/api",
+    "db:migrate": "npm run db:migrate -w @lifeos/api",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "demo": "node scripts/demo.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

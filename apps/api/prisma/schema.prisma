@@ -1,0 +1,570 @@
+// LifeOS — Esquema de base de datos (SQLite)
+// Importes monetarios: enteros en unidades menores (céntimos).
+// Fechas de día completo: cadenas "YYYY-MM-DD" en la zona horaria del usuario (por defecto Europe/Madrid).
+// Fechas y horas: cadenas ISO-8601.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────── Núcleo ─────────────────────────
+
+model UserProfile {
+  id          String   @id @default("default")
+  name        String   @default("")
+  email       String?
+  bio         String?
+  avatarColor String   @default("#16B8A6")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AppSettings {
+  id                   String   @id @default("default")
+  currency             String   @default("EUR")
+  locale               String   @default("es-ES")
+  timezone             String   @default("Europe/Madrid")
+  dateFormat           String   @default("dd/MM/yyyy")
+  weekStartsOn         Int      @default(1)
+  weightUnit           String   @default("kg")
+  measurementUnit      String   @default("cm")
+  theme                String   @default("teal")
+  notificationsEnabled Boolean  @default(true)
+  notifyExams          Boolean  @default(true)
+  notifyTasks          Boolean  @default(true)
+  notifyProjects       Boolean  @default(true)
+  notifyEvents          Boolean  @default(true)
+  notifyHabits         Boolean  @default(true)
+  notifyBudgets        Boolean  @default(true)
+  examLeadDays         Int      @default(3)
+  taskLeadDays         Int      @default(2)
+  projectLeadDays      Int      @default(3)
+  eventLeadMinutes     Int      @default(30)
+  weeklyWorkoutGoal    Int      @default(4)
+  weeklyStudyGoalMin   Int      @default(600)
+  browserNotifications Boolean  @default(false)
+  onboardingCompleted  Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model DashboardLayout {
+  id        String                @id @default("default")
+  name      String                @default("Principal")
+  period    String                @default("week")
+  widgets   WidgetConfiguration[]
+  updatedAt DateTime              @updatedAt
+}
+
+model WidgetConfiguration {
+  id        String          @id @default(cuid())
+  layoutId  String          @default("default")
+  layout    DashboardLayout @relation(fields: [layoutId], references: [id], onDelete: Cascade)
+  widgetKey String
+  visible   Boolean         @default(true)
+  order     Int             @default(0)
+  size      String          @default("md")
+  settings  Json?
+
+  @@unique([layoutId, widgetKey])
+}
+
+model QuickNote {
+  id        String   @id @default(cuid())
+  text      String
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Notification {
+  id          String    @id @default(cuid())
+  type        String
+  title       String
+  body        String
+  priority    String    @default("normal")
+  dueAt       String?
+  link        String?
+  sourceKey   String?   @unique
+  readAt      DateTime?
+  dismissedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([dismissedAt, createdAt])
+}
+
+model CalendarEvent {
+  id              String   @id @default(cuid())
+  title           String
+  description     String?
+  startAt         String
+  endAt           String?
+  allDay          Boolean  @default(false)
+  type            String   @default("event")
+  location        String?
+  reminderMinutes Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([startAt])
+}
+
+// ───────────────────────── Salud ─────────────────────────
+
+model Exercise {
+  id               String            @id @default(cuid())
+  name             String            @unique
+  muscleGroup      String            @default("full_body")
+  unit             String            @default("kg")
+  notes            String?
+  isCustom         Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  workoutExercises WorkoutExercise[]
+}
+
+model WorkoutRoutine {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model WorkoutSession {
+  id          String            @id @default(cuid())
+  date        String
+  startTime   String?
+  durationMin Int?
+  type        String            @default("strength")
+  routineName String?
+  rpe         Int?
+  notes       String?
+  sensations  String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  exercises   WorkoutExercise[]
+
+  @@index([date])
+}
+
+model WorkoutExercise {
+  id         String         @id @default(cuid())
+  sessionId  String
+  session    WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exerciseId String
+  exercise   Exercise       @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  position   Int            @default(0)
+  notes      String?
+  sets       ExerciseSet[]
+
+  @@index([sessionId])
+  @@index([exerciseId])
+}
+
+model ExerciseSet {
+  id                String          @id @default(cuid())
+  workoutExerciseId String
+  workoutExercise   WorkoutExercise @relation(fields: [workoutExerciseId], references: [id], onDelete: Cascade)
+  setNumber         Int
+  reps              Int             @default(0)
+  weight            Float           @default(0)
+  restSec           Int?
+  rpe               Float?
+  completed         Boolean         @default(true)
+
+  @@index([workoutExerciseId])
+}
+
+model Food {
+  id           String   @id @default(cuid())
+  name         String
+  servingLabel String   @default("100 g")
+  kcal         Float    @default(0)
+  protein      Float    @default(0)
+  carbs        Float    @default(0)
+  fat          Float    @default(0)
+  isCustom     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Meal {
+  id        String     @id @default(cuid())
+  date      String
+  type      String     @default("lunch")
+  notes     String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  items     MealItem[]
+
+  @@index([date])
+}
+
+model MealItem {
+  id       String  @id @default(cuid())
+  mealId   String
+  meal     Meal    @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  foodId   String?
+  foodName String
+  quantity Float   @default(1)
+  kcal     Float   @default(0)
+  protein  Float   @default(0)
+  carbs    Float   @default(0)
+  fat      Float   @default(0)
+
+  @@index([mealId])
+}
+
+model BodyMeasurement {
+  id        String   @id @default(cuid())
+  date      String   @unique
+  weightKg  Float?
+  waistCm   Float?
+  chestCm   Float?
+  armCm     Float?
+  legCm     Float?
+  hipCm     Float?
+  custom    Json?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PhysicalCheckIn {
+  id            String   @id @default(cuid())
+  date          String   @unique
+  energy        Int
+  fatigue       Int
+  motivation    Int
+  perceivedRest Int      @default(5)
+  sensations    String?
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// ───────────────────────── Estudios ─────────────────────────
+
+model Course {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  institution String?
+  startDate   String?
+  endDate     String?
+  status      String    @default("active")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  subjects    Subject[]
+}
+
+model Subject {
+  id          String         @id @default(cuid())
+  courseId    String?
+  course      Course?        @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  name        String
+  description String?
+  color       String         @default("#16B8A6")
+  status      String         @default("active")
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  modules     StudyModule[]
+  tasks       StudyTask[]
+  exams       Exam[]
+  sessions    StudySession[]
+  grades      Grade[]
+
+  @@index([courseId])
+}
+
+model StudyModule {
+  id          String         @id @default(cuid())
+  subjectId   String
+  subject     Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  startDate   String?
+  targetDate  String?
+  status      String         @default("active")
+  notes       String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  topics      StudyTopic[]
+  tasks       StudyTask[]
+  exams       Exam[]
+  sessions    StudySession[]
+
+  @@index([subjectId])
+}
+
+model StudyTopic {
+  id          String      @id @default(cuid())
+  moduleId    String
+  module      StudyModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title       String
+  position    Int         @default(0)
+  completed   Boolean     @default(false)
+  completedAt String?
+  createdAt   DateTime    @default(now())
+
+  @@index([moduleId])
+}
+
+model StudyTask {
+  id          String       @id @default(cuid())
+  subjectId   String?
+  subject     Subject?     @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  moduleId    String?
+  module      StudyModule? @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  dueDate     String?
+  priority    String       @default("medium")
+  status      String       @default("pending")
+  completedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([dueDate])
+}
+
+model Exam {
+  id              String        @id @default(cuid())
+  subjectId       String
+  subject         Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  moduleId        String?
+  module          StudyModule?  @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  name            String
+  date            String
+  startTime       String?
+  location        String?
+  topics          String?
+  prepStatus      String        @default("not_started")
+  grade           Float?
+  notes           String?
+  reminderMinutes Int?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  grades          Grade[]
+
+  @@index([date])
+}
+
+model StudySession {
+  id          String       @id @default(cuid())
+  subjectId   String?
+  subject     Subject?     @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  moduleId    String?
+  module      StudyModule? @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  date        String
+  startTime   String?
+  durationMin Int          @default(0)
+  topics      String?
+  notes       String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([date])
+}
+
+model Grade {
+  id        String   @id @default(cuid())
+  subjectId String?
+  subject   Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  examId    String?
+  exam      Exam?    @relation(fields: [examId], references: [id], onDelete: SetNull)
+  name      String
+  score     Float
+  maxScore  Float    @default(10)
+  weight    Float    @default(1)
+  date      String
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([subjectId])
+}
+
+// ───────────────────────── Negocios ─────────────────────────
+
+model BusinessProject {
+  id           String                 @id @default(cuid())
+  name         String
+  description  String?
+  category     String                 @default("general")
+  status       String                 @default("active")
+  priority     String                 @default("medium")
+  startDate    String?
+  targetDate   String?
+  budgetCents  Int?
+  notes        String?
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+  tasks        ProjectTask[]
+  transactions FinancialTransaction[]
+  budgets      Budget[]
+
+  @@index([status])
+}
+
+model ProjectTask {
+  id          String           @id @default(cuid())
+  projectId   String?
+  project     BusinessProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  status      String           @default("todo")
+  priority    String           @default("medium")
+  dueDate     String?
+  position    Int              @default(0)
+  completedAt DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([projectId, status])
+  @@index([dueDate])
+}
+
+model FinancialCategory {
+  id           String                 @id @default(cuid())
+  name         String
+  kind         String                 @default("expense")
+  color        String                 @default("#16B8A6")
+  createdAt    DateTime               @default(now())
+  transactions FinancialTransaction[]
+  budgets      Budget[]
+}
+
+model FinancialTransaction {
+  id          String             @id @default(cuid())
+  type        String
+  categoryId  String?
+  category    FinancialCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  projectId   String?
+  project     BusinessProject?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  amountCents Int
+  currency    String             @default("EUR")
+  date        String
+  method      String?
+  notes       String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@index([date])
+  @@index([type])
+}
+
+model Budget {
+  id          String             @id @default(cuid())
+  categoryId  String?
+  category    FinancialCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  projectId   String?
+  project     BusinessProject?   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  month       String
+  amountCents Int
+  notes       String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@index([month])
+}
+
+model InvestmentAsset {
+  id           String                 @id @default(cuid())
+  name         String
+  symbol       String?
+  category     String                 @default("equity")
+  currency     String                 @default("EUR")
+  notes        String?
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+  transactions InvestmentTransaction[]
+  valuations   InvestmentValuation[]
+}
+
+model InvestmentTransaction {
+  id               String          @id @default(cuid())
+  assetId          String
+  asset            InvestmentAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  date             String
+  type             String
+  quantity         Float           @default(0)
+  unitPriceCents   Int             @default(0)
+  commissionsCents Int             @default(0)
+  currency         String          @default("EUR")
+  notes            String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([assetId, date])
+}
+
+model InvestmentValuation {
+  id             String          @id @default(cuid())
+  assetId        String
+  asset          InvestmentAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  date           String
+  unitPriceCents Int
+  notes          String?
+  createdAt      DateTime        @default(now())
+
+  @@index([assetId, date])
+}
+
+// ───────────────────────── Hábitos ─────────────────────────
+
+model Habit {
+  id          String          @id @default(cuid())
+  name        String
+  description String?
+  category    String          @default("personal")
+  icon        String          @default("check")
+  color       String          @default("#16B8A6")
+  startDate   String
+  frequency   String          @default("daily")
+  daysOfWeek  String          @default("1,2,3,4,5,6,0")
+  perWeek     Int?
+  goalType    String          @default("binary")
+  targetValue Float?
+  minValue    Float?
+  maxValue    Float?
+  unit        String?
+  status      String          @default("active")
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  entries     HabitEntry[]
+  reminders   HabitReminder[]
+}
+
+model HabitEntry {
+  id        String   @id @default(cuid())
+  habitId   String
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  date      String
+  value     Float?
+  completed Boolean  @default(false)
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([habitId, date])
+  @@index([date])
+}
+
+model HabitReminder {
+  id         String  @id @default(cuid())
+  habitId    String
+  habit      Habit   @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  time       String
+  enabled    Boolean @default(true)
+  daysOfWeek String  @default("1,2,3,4,5,6,0")
+
+  @@index([habitId])
+}

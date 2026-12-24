@@ -1,0 +1,120 @@
+import { Link } from 'react-router-dom';
+import { Briefcase, CheckCircle2, GraduationCap, HeartPulse, type LucideIcon } from 'lucide-react';
+import { formatCents, formatNumber } from '@lifeos/shared';
+import { formatDateMedium, hm, pctLabel, signedKg, weightLabel } from '@/lib/utils';
+import { ProgressRing } from '@/components/ui/misc';
+import type { DashboardData } from '@/lib/types';
+
+interface KpiCardProps {
+  to: string;
+  title: string;
+  icon: LucideIcon;
+  color: string;
+  main: React.ReactNode;
+  sub: React.ReactNode;
+  ringValue: number | null;
+  ringLabel?: string;
+}
+
+function KpiCard({ to, title, icon: Icon, color, main, sub, ringValue, ringLabel }: KpiCardProps) {
+  return (
+    <Link
+      to={to}
+      className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border p-4 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+      style={{
+        borderColor: `color-mix(in srgb, ${color} 28%, rgb(var(--c-border)))`,
+        background: `linear-gradient(135deg, color-mix(in srgb, ${color} 15%, rgb(var(--c-card))) 0%, rgb(var(--c-card)) 58%)`,
+      }}
+    >
+      <span
+        className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105"
+        style={{ backgroundColor: `color-mix(in srgb, ${color} 20%, transparent)`, color }}
+      >
+        <Icon className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{title}</p>
+        <p className="mt-0.5 truncate text-[15px] font-semibold leading-tight text-fg">{main}</p>
+        <p className="mt-0.5 truncate text-xs text-muted">{sub}</p>
+      </div>
+      <ProgressRing value={ringValue} size={56} stroke={5.5} color={color}>
+        <span className="text-xs font-semibold tabular-nums text-fg">{ringValue === null ? '—' : pctLabel(ringValue).replace(' %', '%')}</span>
+        {ringLabel && <span className="mt-0.5 text-[9px] text-muted">{ringLabel}</span>}
+      </ProgressRing>
+    </Link>
+  );
+}
+
+export function KpiCards({ data, weekStartsOn }: { data: DashboardData; weekStartsOn: number }) {
+  const { kpis, indicators, currency, locale } = { ...data, currency: data.kpis.business.currency, locale: data.kpis.business.locale };
+  const health = kpis.health;
+  const studies = kpis.studies;
+  const business = kpis.business;
+  const habits = kpis.habits;
+  const indicatorValue = (key: string): number | null => indicators.find((i) => i.key === key)?.value ?? null;
+
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <KpiCard
+        to="/salud"
+        title="Salud"
+        icon={HeartPulse}
+        color="#16B8A6"
+        main={health.todayWorkouts > 0 ? (health.todayWorkouts === 1 ? 'Entrenamiento completado' : `${health.todayWorkouts} entrenamientos hoy`) : 'Sin entrenamiento hoy'}
+        sub={
+          health.caloriesLogged
+            ? `${health.weekWorkouts}/${health.weekWorkoutGoal} esta semana · ${formatNumber(health.caloriesToday, locale, 0)} kcal`
+            : `${health.weekWorkouts}/${health.weekWorkoutGoal} entrenamientos esta semana`
+        }
+        ringValue={indicatorValue('health')}
+        ringLabel="semana"
+      />
+      <KpiCard
+        to="/estudios"
+        title="Estudios"
+        icon={GraduationCap}
+        color="#F2A65A"
+        main={studies.studiedTodayMin > 0 ? `${hm(studies.studiedTodayMin)} hoy` : 'Sin estudio hoy'}
+        sub={`${studies.pendingTasks} ${studies.pendingTasks === 1 ? 'tarea pendiente' : 'tareas pendientes'}${studies.nextExam ? ` · examen ${formatDateMedium(studies.nextExam.date)}` : ''}`}
+        ringValue={indicatorValue('studies')}
+        ringLabel="objetivo"
+      />
+      <KpiCard
+        to="/negocios"
+        title="Negocios"
+        icon={Briefcase}
+        color="#38BDF8"
+        main={`${business.activeProjects} ${business.activeProjects === 1 ? 'proyecto activo' : 'proyectos activos'}`}
+        sub={`Balance del mes: ${formatCents(business.balanceMonthCents, currency, locale)}`}
+        ringValue={indicatorValue('business')}
+        ringLabel="tareas"
+      />
+      <KpiCard
+        to="/habitos"
+        title="Hábitos"
+        icon={CheckCircle2}
+        color="#34C98A"
+        main={habits.scheduledToday > 0 ? `${habits.completedToday} / ${habits.scheduledToday} hoy` : 'Sin hábitos para hoy'}
+        sub={
+          habits.pendingToday > 0
+            ? `${habits.pendingToday} ${habits.pendingToday === 1 ? 'pendiente' : 'pendientes'}${habits.bestStreak ? ` · mejor racha: ${habits.bestStreak.value} ${habits.bestStreak.unit}` : ''}`
+            : habits.scheduledToday > 0
+              ? `¡Todo hecho! Racha: ${habits.bestStreak ? `${habits.bestStreak.value} ${habits.bestStreak.unit}` : '—'}`
+              : 'Crea tu primer hábito'
+        }
+        ringValue={habits.complianceTodayPct}
+        ringLabel="hoy"
+      />
+    </div>
+  );
+}
+
+export function weightSummary(health: any, unit: string): string {
+  if (health.lastWeightKg === null || health.lastWeightKg === undefined) return 'Sin registrar';
+  return weightLabel(health.lastWeightKg, unit, 1);
+}
+
+export function weightDeltaText(delta: number | null, unit: string): string {
+  if (delta === null || delta === undefined) return '';
+  return signedKg(delta, unit);
+}
