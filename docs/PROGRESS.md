@@ -46,6 +46,7 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 - [x] **Primer arranque autónomo**: crea `data/lifeos.db` con `init.sql` generado por Prisma, extrae el motor a `data/runtime/` y aplica valores por defecto.
 - [x] **Icono y metadatos del ejecutable**: icono LifeOS en 7 tamaños (16–256 px), nombre de producto, versión 1.0.0.0 y subsistema ventana (sin consola) con `resedit`.
 - [x] **Logos**: icono de marca generado y procesado con sharp (`assets/brand/icon-source.jpg` → `npm run brand`): favicon.ico, favicon-32, apple-touch, iconos 192/512/maskable, `manifest.webmanifest` y logo en barra lateral y onboarding.
+- [x] **Rediseño visual y movimiento**: fondo con halos suaves, saludo y títulos con degradado, tarjetas y botones con elevación y brillo al pasar, transiciones de página, entrada escalonada de widgets y tarjetas KPI, diálogos/menús animados, pestañas, barras y anillos animados, gráficos con animación de entrada y respeto por «reducir movimiento» del sistema.
 
 ### Calidad, datos y herramientas
 - [x] `packages/shared`: fechas, dinero en céntimos, finanzas, inversiones, hábitos, entrenamientos, analítica y esquemas Zod — **71 pruebas**.
@@ -71,6 +72,7 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 | `npm run exe` | Correcto: `LifeOS.exe` 66,7 MB; icono incrustado (7 tamaños), versión 1.0.0.0 verificada con PowerShell, subsistema PE 2 (GUI) |
 | Prueba aislada de `LifeOS.exe` (datos temporales, puerto 8790) | **18/18** correctas: arranque en 1,1 s, creación de BD y motor, `packaged:true`, web y assets del snapshot, API CRUD/export, `/api/shutdown`, persistencia tras segundo arranque |
 | Instancia única y datos reales con `LifeOS.exe` | Segunda instancia detecta la primera y sale con código 0; sobre `data/lifeos.db` real en 8787 responde con onboarding pendiente intacto |
+| Rediseño visual (Chromium local, 1480×940) | Correcto: animación `page-in` (0,45 s) al cambiar de ruta, `pop-in` en menús, CSS de diálogos y `prefers-reduced-motion` presentes; sin errores de consola; `npm run build -w @lifeos/web` y `npm run exe` correctos |
 
 **No verificado:** no se ha hecho una prueba manual clic a clic de todos los formularios y flujos de edición en todos los tamaños de pantalla, ni prueba en otros navegadores/sistemas distintos de Windows. El lanzador `.cmd` no se ha ejecutado con doble clic (sí sus comandos equivalentes). La ventana de app del `.exe` se ha validado por código y detección del navegador, pero no se ha comprobado visualmente su apertura en el escritorio; el botón «Salir de LifeOS» se ha probado por su endpoint `/api/shutdown`, no con clic en la interfaz.
 
