@@ -2,6 +2,19 @@
 
 **Versión:** 1.0.0 · **Fecha:** 24 de diciembre de 2026 · **Ubicación:** `C:\LifeOS`
 
+## Revisión posterior (24 de diciembre de 2026)
+
+Correcciones aplicadas tras revisar el código:
+
+- **Dashboard**: los ingresos y gastos del mes anterior ya no suman todos los meses antiguos; solo se compara con el mes inmediatamente anterior.
+- **Estudios**: la fecha de completado de un tema usa la zona horaria configurada y solo cambia cuando el tema pasa a completado o vuelve a pendiente.
+- **Calendario**: el servidor rechaza eventos con fin anterior al inicio (todo el día y con hora), en creación y en edición.
+- **Exportación CSV**: la fecha de completado de tareas se escribe en la zona horaria configurada, no en UTC.
+- **Notificaciones del navegador**: el primer lote se marca como visto aunque estén desactivadas; activarlas después no muestra avisos antiguos.
+- **Repositorio**: `.gitignore` ampliado para excluir bases de datos, copias, secretos y archivos del sistema.
+
+Comprobaciones: `npm run typecheck` (0 errores), `npm run test` (71/71 shared y 24/24 API) y `npm run build` correctos.
+
 ## Resumen
 
 LifeOS está implementada y operativa como aplicación local: frontend React/TypeScript, API Fastify con Prisma/SQLite, paquete compartido con validaciones y fórmulas, scripts de instalación/arranque/copias/demo, lanzador de Windows y documentación. La interfaz sigue la guía visual aportada (tema oscuro premium, sidebar con ilustración, KPIs con anillos, evolución semanal, tracker de hábitos y rail de tareas/calendario/alertas/notas).
@@ -36,7 +49,7 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 
 ### Calidad, datos y herramientas
 - [x] `packages/shared`: fechas, dinero en céntimos, finanzas, inversiones, hábitos, entrenamientos, analítica y esquemas Zod — **71 pruebas**.
-- [x] API: **21 pruebas** (hábitos, finanzas, notificaciones, CRUD y búsqueda, salud...).
+- [x] API: **24 pruebas** (hábitos, finanzas, notificaciones, CRUD y búsqueda, salud...).
 - [x] Scripts: `setup`, `launch`, `backup`, `restore` (con negativa si la app está en marcha y copia previa `pre-restore`), `demo` (base separada, puerto 8788).
 - [x] Seed demo (`apps/api/prisma/seed.ts`): datos ficticios relativos a hoy, salvaguarda para no ejecutarse sobre una BD sin «demo» en el nombre.
 - [x] Lanzador `Iniciar-LifeOS.cmd` (instala si es la primera vez, arranca y abre el navegador).
@@ -47,7 +60,7 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 | Comprobación | Resultado |
 | --- | --- |
 | `npm run typecheck` (shared, api, web) | Correcto (0 errores) |
-| `npm run test` (shared + api) | 71/71 y 21/21 pruebas correctas |
+| `npm run test` (shared + api) | 71/71 y 24/24 pruebas correctas |
 | `npm run build` (web + API) | Correcto (Vite genera `apps/web/dist`; bundle ~2,77 MB / 824 KB gzip) |
 | `npm run setup` | Correcto e idempotente |
 | Seed demo + `npm run demo` (migraciones, seed, arranque 8788) | Correcto |

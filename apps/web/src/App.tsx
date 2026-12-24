@@ -37,8 +37,12 @@ import HabitTrackerPage from '@/pages/habits/HabitTrackerPage';
 
 function FullScreenMessage({ error, onRetry }: { error?: string; onRetry?: () => void }) {
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-2xl border border-line bg-card p-6 text-center shadow-soft">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-6">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -right-32 -top-40 size-[460px] animate-float rounded-full bg-primary/[0.10] blur-[120px]" />
+        <div className="absolute -bottom-44 -left-28 size-[400px] animate-float rounded-full bg-info/[0.07] blur-[120px] [animation-delay:-8s]" />
+      </div>
+      <div className="card-surface relative w-full max-w-md animate-rise rounded-2xl border border-line/80 bg-card/95 p-7 text-center shadow-pop backdrop-blur-xl">
         {error ? (
           <>
             <p className="text-base font-semibold text-fg">No se pudo iniciar LifeOS</p>
@@ -49,8 +53,14 @@ function FullScreenMessage({ error, onRetry }: { error?: string; onRetry?: () =>
           </>
         ) : (
           <>
-            <Loader2 className="mx-auto size-7 animate-spin text-primary" />
-            <p className="mt-3 text-sm text-muted">Cargando LifeOS…</p>
+            <div className="relative mx-auto flex size-16 items-center justify-center">
+              <span className="absolute inset-0 animate-pulse rounded-2xl border border-primary/25 bg-primary/10" />
+              <img src="/icons/icon-192.png" alt="" className="relative size-11 rounded-xl object-cover shadow-[0_8px_22px_-10px_rgba(22,184,166,0.7)] ring-1 ring-white/10" />
+            </div>
+            <p className="mt-4 flex items-center justify-center gap-2 text-sm text-muted">
+              <Loader2 className="size-4 animate-spin text-primary" />
+              Cargando LifeOS…
+            </p>
           </>
         )}
       </div>

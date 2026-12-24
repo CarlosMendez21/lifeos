@@ -137,8 +137,12 @@ export default function Onboarding() {
   const steps = ['Bienvenida', 'Perfil y preferencias', 'Módulos', 'Primer registro'];
 
   return (
-    <div className="min-h-screen px-4 py-8 sm:px-6">
-      <div className="mx-auto w-full max-w-3xl">
+    <div className="relative min-h-screen px-4 py-8 sm:px-6">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-40 right-[6%] size-[480px] animate-float rounded-full bg-primary/[0.10] blur-[130px]" />
+        <div className="absolute -bottom-48 left-[2%] size-[420px] animate-float rounded-full bg-info/[0.07] blur-[130px] [animation-delay:-9s]" />
+      </div>
+      <div className="relative mx-auto w-full max-w-3xl">
         <div className="mb-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Logo className="size-9" />
@@ -150,24 +154,24 @@ export default function Onboarding() {
           <div className="flex items-center gap-1.5 text-[11px] text-muted">
             {steps.map((s, i) => (
               <div key={s} className="flex items-center gap-1.5">
-                <span className={cn('flex size-6 items-center justify-center rounded-full border text-[11px] font-semibold', i === step ? 'border-primary bg-primary text-primary-fg' : i < step ? 'border-primary/40 bg-primary/15 text-primary' : 'border-line text-muted')}>
+                <span className={cn('flex size-6 items-center justify-center rounded-full border text-[11px] font-semibold transition-all duration-300 ease-spring', i === step ? 'scale-110 border-primary bg-primary text-primary-fg shadow-[0_0_0_4px_rgb(var(--c-primary)/0.15)]' : i < step ? 'border-primary/40 bg-primary/15 text-primary' : 'border-line text-muted')}>
                   {i + 1}
                 </span>
-                <span className={cn('hidden sm:inline', i === step && 'font-medium text-fg')}>{s}</span>
-                {i < steps.length - 1 && <span className="mx-1 h-px w-4 bg-line sm:w-6" />}
+                <span className={cn('hidden transition-colors duration-300 sm:inline', i === step && 'font-medium text-fg')}>{s}</span>
+                {i < steps.length - 1 && <span className={cn('mx-1 h-px w-4 transition-colors duration-500 sm:w-6', i < step ? 'bg-primary/60' : 'bg-line')} />}
               </div>
             ))}
           </div>
         </div>
 
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden border-line/80 shadow-pop backdrop-blur-xl">
           <div className="p-6 sm:p-8">
             {step === 0 && (
-              <div className="animate-fade-in">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+              <div className="animate-step-in">
+                <span className="inline-flex animate-rise items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary shadow-[0_6px_20px_-12px_rgb(var(--c-primary)/0.7)]">
                   <Sparkles className="size-3.5" /> Bienvenido a tu centro de control personal
                 </span>
-                <h1 className="mt-4 text-2xl font-semibold tracking-tight text-fg sm:text-3xl">Tu vida, organizada y medida en un solo lugar.</h1>
+                <h1 className="text-gradient mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">Tu vida, organizada y medida en un solo lugar.</h1>
                 <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
                   LifeOS reúne salud, estudios, negocios y hábitos en un dashboard profesional. Todos los datos se guardan en una base de datos SQLite en tu ordenador. La aplicación
                   funciona sin conexión y no envía información a ningún servicio externo.
@@ -177,8 +181,12 @@ export default function Onboarding() {
                     { icon: Database, color: '#16B8A6', title: 'Datos persistentes', text: 'SQLite local con migraciones y copias de seguridad.' },
                     { icon: ShieldCheck, color: '#34C98A', title: 'Privacidad por diseño', text: 'Escucha solo en localhost. Sin cuentas ni telemetría.' },
                     { icon: Rocket, color: '#F2A65A', title: '100 % funcional', text: 'Formularios, gráficos y calendarios conectados a datos reales.' },
-                  ].map((f) => (
-                    <div key={f.title} className="rounded-xl border border-line/70 bg-elevated/40 p-4">
+                  ].map((f, i) => (
+                    <div
+                      key={f.title}
+                      className="animate-rise rounded-xl border border-line/70 bg-elevated/40 p-4 transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-line hover:bg-elevated/60 hover:shadow-lift"
+                      style={{ animationDelay: `${120 + i * 80}ms` }}
+                    >
                       <f.icon className="size-5" style={{ color: f.color }} />
                       <p className="mt-2 text-sm font-semibold text-fg">{f.title}</p>
                       <p className="mt-1 text-xs leading-relaxed text-muted">{f.text}</p>
@@ -194,7 +202,7 @@ export default function Onboarding() {
             )}
 
             {step === 1 && (
-              <div className="animate-fade-in">
+              <div className="animate-step-in">
                 <h2 className="text-xl font-semibold text-fg">¿Cómo quieres usar LifeOS?</h2>
                 <p className="mt-1 text-sm text-muted">Estos datos se guardan en tu perfil local. Puedes cambiarlos cuando quieras en Configuración.</p>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -239,13 +247,17 @@ export default function Onboarding() {
             )}
 
             {step === 2 && (
-              <div className="animate-fade-in">
+              <div className="animate-step-in">
                 <h2 className="text-xl font-semibold text-fg">Cuatro módulos, un solo lugar</h2>
                 <p className="mt-1 text-sm text-muted">Cada módulo tiene su propio dashboard, formularios y análisis. El inicio reúne lo más importante de todos.</p>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {MODULES.map((m) => (
-                    <div key={m.title} className="rounded-xl border border-line/70 bg-elevated/30 p-4">
-                      <span className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: `color-mix(in srgb, ${m.color} 16%, transparent)`, color: m.color }}>
+                  {MODULES.map((m, i) => (
+                    <div
+                      key={m.title}
+                      className="animate-rise rounded-xl border border-line/70 bg-elevated/30 p-4 transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-line hover:bg-elevated/60 hover:shadow-lift"
+                      style={{ animationDelay: `${90 + i * 70}ms` }}
+                    >
+                      <span className="flex size-9 items-center justify-center rounded-lg ring-1 ring-inset ring-white/[0.06]" style={{ backgroundColor: `color-mix(in srgb, ${m.color} 16%, transparent)`, color: m.color }}>
                         <m.icon className="size-5" />
                       </span>
                       <p className="mt-2.5 font-semibold text-fg">{m.title}</p>
@@ -270,7 +282,7 @@ export default function Onboarding() {
             )}
 
             {step === 3 && (
-              <div className="animate-fade-in">
+              <div className="animate-step-in">
                 <h2 className="text-xl font-semibold text-fg">Crea tu primer registro</h2>
                 <p className="mt-1 text-sm text-muted">Elige qué quieres registrar primero. Puedes omitir este paso y crearlo más tarde desde la aplicación.</p>
 

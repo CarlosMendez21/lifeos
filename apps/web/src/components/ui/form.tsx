@@ -13,7 +13,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
   <input
     ref={ref}
     className={cn(
-      'flex h-9 w-full rounded-lg border border-line bg-bg/50 px-3 text-sm text-fg placeholder:text-muted/60 transition-colors focus-visible:border-primary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger/70',
+      'flex h-9 w-full rounded-lg border border-line bg-bg/50 px-3 text-sm text-fg shadow-[inset_0_1px_2px_rgb(0_0_0/0.18)] transition-[border-color,box-shadow,background-color] duration-200 ease-smooth placeholder:text-muted/60 hover:border-muted/40 focus-visible:border-primary/70 focus-visible:bg-bg/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger/70',
       className,
     )}
     {...props}
@@ -26,7 +26,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
     ref={ref}
     rows={rows}
     className={cn(
-      'flex w-full resize-y rounded-lg border border-line bg-bg/50 px-3 py-2 text-sm text-fg placeholder:text-muted/60 transition-colors focus-visible:border-primary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger/70',
+      'flex w-full resize-y rounded-lg border border-line bg-bg/50 px-3 py-2 text-sm text-fg shadow-[inset_0_1px_2px_rgb(0_0_0/0.18)] transition-[border-color,box-shadow,background-color] duration-200 ease-smooth placeholder:text-muted/60 hover:border-muted/40 focus-visible:border-primary/70 focus-visible:bg-bg/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger/70',
       className,
     )}
     {...props}
@@ -39,7 +39,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
     <select
       ref={ref}
       className={cn(
-        'h-9 w-full appearance-none rounded-lg border border-line bg-bg/50 pl-3 pr-8 text-sm text-fg transition-colors focus-visible:border-primary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger/70',
+        'h-9 w-full appearance-none rounded-lg border border-line bg-bg/50 pl-3 pr-8 text-sm text-fg shadow-[inset_0_1px_2px_rgb(0_0_0/0.18)] transition-[border-color,box-shadow,background-color] duration-200 ease-smooth hover:border-muted/40 focus-visible:border-primary/70 focus-visible:bg-bg/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger/70',
         className,
       )}
       {...props}
@@ -100,12 +100,12 @@ export const Checkbox = React.forwardRef<
   <CheckboxPrimitive.Root
     ref={ref}
     className={cn(
-      'peer size-[18px] shrink-0 rounded-md border border-line bg-bg/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-fg',
+      'peer size-[18px] shrink-0 rounded-md border border-line bg-bg/50 transition-all duration-200 ease-smooth hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-fg data-[state=checked]:shadow-[0_0_0_3px_rgb(var(--c-primary)/0.18)]',
       className,
     )}
     {...props}
   >
-    <CheckboxPrimitive.Indicator className="flex items-center justify-center">
+    <CheckboxPrimitive.Indicator className="flex animate-check-pop items-center justify-center">
       <Check className="size-3.5" strokeWidth={3} />
     </CheckboxPrimitive.Indicator>
   </CheckboxPrimitive.Root>
@@ -119,12 +119,12 @@ export const Switch = React.forwardRef<
   <SwitchPrimitive.Root
     ref={ref}
     className={cn(
-      'peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-transparent bg-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary',
+      'peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-transparent bg-line transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:shadow-[0_0_0_3px_rgb(var(--c-primary)/0.18)]',
       className,
     )}
     {...props}
   >
-    <SwitchPrimitive.Thumb className="pointer-events-none block size-4 rounded-full bg-fg shadow-sm transition-transform data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0.5 data-[state=checked]:bg-primary-fg" />
+    <SwitchPrimitive.Thumb className="pointer-events-none block size-4 rounded-full bg-fg shadow-sm transition-transform duration-200 ease-spring data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0.5 data-[state=checked]:bg-primary-fg" />
   </SwitchPrimitive.Root>
 ));
 Switch.displayName = 'Switch';
@@ -138,7 +138,7 @@ export function ColorPicker({ value, onChange, colors = CHART_COLORS.slice(0, 8)
           type="button"
           aria-label={`Color ${c}`}
           onClick={() => onChange(c)}
-          className={cn('size-7 rounded-lg border-2 transition-transform hover:scale-105', value.toLowerCase() === c.toLowerCase() ? 'border-fg' : 'border-transparent')}
+          className={cn('size-7 rounded-lg border-2 transition-[transform,border-color,box-shadow] duration-200 ease-spring hover:scale-110', value.toLowerCase() === c.toLowerCase() ? 'scale-110 border-fg shadow-[0_0_0_3px_rgb(var(--c-fg)/0.12)]' : 'border-transparent')}
           style={{ backgroundColor: c }}
         />
       ))}

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import type { FastifyInstance } from 'fastify';
 import type { PrismaClient } from '@prisma/client';
-import { backupRestoreSchema, formatCents, labelOf, MEAL_TYPE_LABELS, WORKOUT_TYPE_LABELS, INVESTMENT_TXN_TYPE_LABELS, PROJECT_TASK_STATUS_LABELS, HABIT_CATEGORY_LABELS, COURSE_STATUS_LABELS } from '@lifeos/shared';
+import { backupRestoreSchema, formatCents, labelOf, todayISO, MEAL_TYPE_LABELS, WORKOUT_TYPE_LABELS, INVESTMENT_TXN_TYPE_LABELS, PROJECT_TASK_STATUS_LABELS, HABIT_CATEGORY_LABELS, COURSE_STATUS_LABELS } from '@lifeos/shared';
 import { HttpError, parseWith } from '../lib/errors';
 import { ensureDefaults } from '../db';
 import { IS_DEMO, resolveSqlitePath } from '../env';
@@ -69,6 +69,8 @@ async function buildCsv(prisma: PrismaClient, entity: string): Promise<string | 
   const settings = await prisma.appSettings.findUnique({ where: { id: 'default' } });
   const currency = settings?.currency || 'EUR';
   const locale = settings?.locale || 'es-ES';
+  const tz = settings?.timezone || 'Europe/Madrid';
+  const localDate = (d: Date | null) => (d ? todayISO(tz, d) : '');
 
   switch (entity) {
     case 'transactions': {
@@ -131,14 +133,14 @@ async function buildCsv(prisma: PrismaClient, entity: string): Promise<string | 
       const rows = await prisma.studyTask.findMany({ include: { subject: true, module: true }, orderBy: [{ createdAt: 'asc' }] });
       return toCsv(
         ['Título', 'Asignatura', 'Módulo', 'Estado', 'Prioridad', 'Vence', 'Completada', 'Notas'],
-        rows.map((t) => [t.title, t.subject?.name ?? '', t.module?.name ?? '', t.status, t.priority, t.dueDate ?? '', t.completedAt ? t.completedAt.toISOString().slice(0, 10) : '', t.description ?? '']),
+        rows.map((t) => [t.title, t.subject?.name ?? '', t.module?.name ?? '', t.status, t.priority, t.dueDate ?? '', localDate(t.completedAt), t.description ?? '']),
       );
     }
     case 'project_tasks': {
       const rows = await prisma.projectTask.findMany({ include: { project: true }, orderBy: [{ createdAt: 'asc' }] });
       return toCsv(
         ['Título', 'Proyecto', 'Estado', 'Prioridad', 'Vence', 'Completada', 'Notas'],
-        rows.map((t) => [t.title, t.project?.name ?? '', labelOf(PROJECT_TASK_STATUS_LABELS, t.status), t.priority, t.dueDate ?? '', t.completedAt ? t.completedAt.toISOString().slice(0, 10) : '', t.description ?? '']),
+        rows.map((t) => [t.title, t.project?.name ?? '', labelOf(PROJECT_TASK_STATUS_LABELS, t.status), t.priority, t.dueDate ?? '', localDate(t.completedAt), t.description ?? '']),
       );
     }
     case 'body_measurements': {

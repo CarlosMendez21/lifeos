@@ -5,16 +5,16 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:size-4 [&_svg]:shrink-0 select-none',
+  'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[transform,background-color,border-color,color,box-shadow,filter] duration-200 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-fg hover:brightness-110 shadow-soft',
-        secondary: 'bg-elevated text-fg border border-line hover:bg-line/60',
-        outline: 'border border-line bg-transparent text-fg hover:bg-elevated',
+        default: 'bg-primary text-primary-fg shadow-soft hover:-translate-y-px hover:bg-primary/90 hover:shadow-glow active:translate-y-0',
+        secondary: 'border border-line bg-elevated text-fg hover:-translate-y-px hover:border-muted/30 hover:bg-line/60 active:translate-y-0',
+        outline: 'border border-line bg-transparent text-fg hover:-translate-y-px hover:bg-elevated active:translate-y-0',
         ghost: 'text-muted hover:bg-elevated hover:text-fg',
-        danger: 'bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25',
-        success: 'bg-success/15 text-success border border-success/30 hover:bg-success/25',
+        danger: 'border border-danger/30 bg-danger/15 text-danger hover:-translate-y-px hover:bg-danger/25 active:translate-y-0',
+        success: 'border border-success/30 bg-success/15 text-success hover:-translate-y-px hover:bg-success/25 active:translate-y-0',
         link: 'text-primary underline-offset-4 hover:underline h-auto px-0',
       },
       size: {

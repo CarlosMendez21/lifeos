@@ -14,20 +14,22 @@ interface KpiCardProps {
   sub: React.ReactNode;
   ringValue: number | null;
   ringLabel?: string;
+  index?: number;
 }
 
-function KpiCard({ to, title, icon: Icon, color, main, sub, ringValue, ringLabel }: KpiCardProps) {
+function KpiCard({ to, title, icon: Icon, color, main, sub, ringValue, ringLabel, index = 0 }: KpiCardProps) {
   return (
     <Link
       to={to}
-      className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border p-4 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+      className="shine group relative flex animate-rise items-center gap-3 overflow-hidden rounded-2xl border p-4 shadow-soft transition-all duration-300 ease-smooth hover:-translate-y-1 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
       style={{
         borderColor: `color-mix(in srgb, ${color} 28%, rgb(var(--c-border)))`,
         background: `linear-gradient(135deg, color-mix(in srgb, ${color} 15%, rgb(var(--c-card))) 0%, rgb(var(--c-card)) 58%)`,
+        animationDelay: `${index * 70}ms`,
       }}
     >
       <span
-        className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105"
+        className="flex size-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ring-white/[0.06] transition-transform duration-300 ease-spring group-hover:-rotate-3 group-hover:scale-110"
         style={{ backgroundColor: `color-mix(in srgb, ${color} 20%, transparent)`, color }}
       >
         <Icon className="size-5" />
@@ -37,7 +39,7 @@ function KpiCard({ to, title, icon: Icon, color, main, sub, ringValue, ringLabel
         <p className="mt-0.5 truncate text-[15px] font-semibold leading-tight text-fg">{main}</p>
         <p className="mt-0.5 truncate text-xs text-muted">{sub}</p>
       </div>
-      <ProgressRing value={ringValue} size={56} stroke={5.5} color={color}>
+      <ProgressRing value={ringValue} size={56} stroke={5.5} color={color} className="transition-transform duration-300 ease-spring group-hover:scale-105">
         <span className="text-xs font-semibold tabular-nums text-fg">{ringValue === null ? '—' : pctLabel(ringValue).replace(' %', '%')}</span>
         {ringLabel && <span className="mt-0.5 text-[9px] text-muted">{ringLabel}</span>}
       </ProgressRing>
@@ -68,6 +70,7 @@ export function KpiCards({ data, weekStartsOn }: { data: DashboardData; weekStar
         }
         ringValue={indicatorValue('health')}
         ringLabel="semana"
+        index={0}
       />
       <KpiCard
         to="/estudios"
@@ -78,6 +81,7 @@ export function KpiCards({ data, weekStartsOn }: { data: DashboardData; weekStar
         sub={`${studies.pendingTasks} ${studies.pendingTasks === 1 ? 'tarea pendiente' : 'tareas pendientes'}${studies.nextExam ? ` · examen ${formatDateMedium(studies.nextExam.date)}` : ''}`}
         ringValue={indicatorValue('studies')}
         ringLabel="objetivo"
+        index={1}
       />
       <KpiCard
         to="/negocios"
@@ -88,6 +92,7 @@ export function KpiCards({ data, weekStartsOn }: { data: DashboardData; weekStar
         sub={`Balance del mes: ${formatCents(business.balanceMonthCents, currency, locale)}`}
         ringValue={indicatorValue('business')}
         ringLabel="tareas"
+        index={2}
       />
       <KpiCard
         to="/habitos"
@@ -104,6 +109,7 @@ export function KpiCards({ data, weekStartsOn }: { data: DashboardData; weekStar
         }
         ringValue={habits.complianceTodayPct}
         ringLabel="hoy"
+        index={3}
       />
     </div>
   );

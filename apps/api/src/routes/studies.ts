@@ -79,12 +79,17 @@ export async function registerStudiesRoutes(app: FastifyInstance, prisma: Prisma
       if (position === undefined || position === null) {
         position = await ctx.prisma.studyTopic.count({ where: { moduleId: data.moduleId } });
       }
-      const today = todayISO('Europe/Madrid');
+      const settings = await ctx.prisma.appSettings.findUnique({ where: { id: 'default' } });
+      const today = todayISO(settings?.timezone || 'Europe/Madrid');
       return { ...data, position, completed: Boolean(data.completed), completedAt: data.completed ? today : null };
     },
-    transformUpdate: (data) => {
+    transformUpdate: async (data, ctx) => {
       if (data.completed === undefined) return data;
-      return { ...data, completedAt: data.completed ? todayISO('Europe/Madrid') : null };
+      // Solo cambia completedAt cuando el estado de completado cambia de verdad.
+      const existing = await ctx.prisma.studyTopic.findUnique({ where: { id: ctx.id! } });
+      if (!existing || existing.completed === data.completed) return data;
+      const settings = await ctx.prisma.appSettings.findUnique({ where: { id: 'default' } });
+      return { ...data, completedAt: data.completed ? todayISO(settings?.timezone || 'Europe/Madrid') : null };
     },
   });
 

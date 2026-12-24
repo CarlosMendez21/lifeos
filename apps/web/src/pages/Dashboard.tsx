@@ -142,11 +142,11 @@ export default function Dashboard() {
         : 'Empieza el día registrando un entrenamiento, una sesión de estudio o marcando tus hábitos.';
 
   return (
-    <div className="space-y-4 animate-fade-in">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+    <div className="space-y-4">
+      <div className="flex animate-rise flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-fg">¡Hola{firstName ? `, ${firstName}` : ''}!</h1>
+            <h1 className="text-gradient text-2xl font-semibold tracking-tight sm:text-[26px]">¡Hola{firstName ? `, ${firstName}` : ''}!</h1>
             {demo && <span className="rounded-md border border-secondary/40 bg-secondary/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-secondary">ENTORNO DEMO</span>}
           </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
@@ -178,7 +178,7 @@ export default function Dashboard() {
       </div>
 
       {visible.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-line bg-card px-6 py-10 text-center">
+        <div className="card-surface animate-rise rounded-2xl border border-dashed border-line bg-card px-6 py-10 text-center shadow-soft">
           <p className="text-sm font-medium text-fg">Todos los widgets están ocultos</p>
           <p className="mt-1 text-xs text-muted">Abre «Personalizar» para volver a mostrar los que necesites.</p>
           <Button className="mt-3" variant="secondary" onClick={() => setCustomizeOpen(true)}>
@@ -190,13 +190,13 @@ export default function Dashboard() {
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
         <div className="min-w-0 flex-1">
           <div className="grid grid-cols-12 gap-4">
-            {mainWidgets.map((w) => {
+            {mainWidgets.map((w, i) => {
               const def = DASHBOARD_WIDGETS.find((d) => d.key === w.widgetKey);
               const span = def?.key === 'kpis' ? 'col-span-12' : SPAN[w.size] ?? SPAN.md;
               const content = renderMain(w);
               if (!content) return null;
               return (
-                <div key={w.widgetKey} className={cn('min-w-0', span)}>
+                <div key={w.widgetKey} className={cn('min-w-0', span, def?.key !== 'kpis' && 'animate-rise')} style={def?.key === 'kpis' ? undefined : { animationDelay: `${Math.min(i, 8) * 55}ms` }}>
                   {content}
                 </div>
               );
@@ -205,8 +205,8 @@ export default function Dashboard() {
         </div>
         {railWidgets.length > 0 && (
           <div className="grid shrink-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:w-[340px] xl:grid-cols-1">
-            {railWidgets.map((w) => (
-              <div key={w.widgetKey} className="min-w-0">
+            {railWidgets.map((w, i) => (
+              <div key={w.widgetKey} className="min-w-0 animate-rise" style={{ animationDelay: `${(mainWidgets.length + i) * 55}ms` }}>
                 {renderRail(w)}
               </div>
             ))}

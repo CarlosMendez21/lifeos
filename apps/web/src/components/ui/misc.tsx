@@ -31,7 +31,7 @@ export function Progress({ value, color, className, trackClassName }: { value: n
   const pct = value === null || value === undefined || !Number.isFinite(value) ? 0 : Math.max(0, Math.min(100, value));
   return (
     <div className={cn('h-2 w-full overflow-hidden rounded-full bg-elevated', trackClassName)} role="progressbar" aria-valuenow={value ?? undefined} aria-valuemin={0} aria-valuemax={100}>
-      <div className={cn('h-full rounded-full bg-primary transition-all duration-500', className)} style={{ width: `${pct}%`, ...(color ? { backgroundColor: color } : {}) }} />
+      <div className={cn('h-full rounded-full bg-primary transition-[width] duration-700 ease-smooth', className)} style={{ width: `${pct}%`, ...(color ? { backgroundColor: color } : {}) }} />
     </div>
   );
 }
@@ -57,6 +57,11 @@ export function ProgressRing({
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const pct = value === null || value === undefined || !Number.isFinite(value) ? 0 : Math.max(0, Math.min(100, value));
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
   return (
     <div className={cn('relative inline-flex shrink-0 items-center justify-center', className)} style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
@@ -70,8 +75,8 @@ export function ProgressRing({
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
-          strokeDashoffset={c - (pct / 100) * c}
-          style={{ transition: 'stroke-dashoffset 0.6s ease' }}
+          strokeDashoffset={c - ((mounted ? pct : 0) / 100) * c}
+          style={{ transition: 'stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1)' }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-none">{children}</div>
@@ -80,7 +85,11 @@ export function ProgressRing({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-lg bg-elevated', className)} />;
+  return (
+    <div className={cn('relative overflow-hidden rounded-lg bg-elevated/80', className)}>
+      <span className="pointer-events-none absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+    </div>
+  );
 }
 
 export function EmptyState({
@@ -100,7 +109,7 @@ export function EmptyState({
 }) {
   return (
     <div className={cn('flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line/70 text-center', compact ? 'px-4 py-6' : 'px-6 py-10', className)}>
-      <span className="flex size-10 items-center justify-center rounded-xl bg-elevated text-muted [&_svg]:size-5">{icon ?? <Inbox />}</span>
+      <span className="flex size-11 items-center justify-center rounded-2xl bg-elevated/80 text-muted shadow-soft ring-1 ring-line/60 [&_svg]:size-5">{icon ?? <Inbox />}</span>
       <p className="text-sm font-medium text-fg">{title}</p>
       {description && <p className="max-w-sm text-xs leading-relaxed text-muted">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
@@ -118,7 +127,7 @@ export function Tooltip({ content, children, side = 'top' }: { content: React.Re
           <TooltipPrimitive.Content
             side={side}
             sideOffset={6}
-            className="z-[70] max-w-xs rounded-lg border border-line bg-elevated px-2.5 py-1.5 text-xs leading-relaxed text-fg shadow-pop data-[state=delayed-open]:animate-fade-in"
+            className="z-[70] max-w-xs rounded-lg border border-line bg-elevated px-2.5 py-1.5 text-xs leading-relaxed text-fg shadow-pop data-[state=delayed-open]:animate-pop-in data-[state=instant-open]:animate-pop-in"
           >
             {content}
             <TooltipPrimitive.Arrow className="fill-elevated" />
@@ -142,14 +151,14 @@ export function InfoHint({ children }: { children: React.ReactNode }) {
 export const Tabs = TabsPrimitive.Root;
 
 export function TabsList({ className, ...props }: React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
-  return <TabsPrimitive.List className={cn('scrollbar-thin inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-line/70 bg-card/70 p-1', className)} {...props} />;
+  return <TabsPrimitive.List className={cn('scrollbar-thin inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-line/70 bg-card/70 p-1 shadow-soft backdrop-blur', className)} {...props} />;
 }
 
 export function TabsTrigger({ className, ...props }: React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 data-[state=active]:bg-elevated data-[state=active]:text-fg data-[state=active]:shadow-sm [&_svg]:size-3.5',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium text-muted transition-all duration-200 ease-smooth hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 data-[state=active]:bg-elevated data-[state=active]:text-fg data-[state=active]:shadow-soft data-[state=active]:ring-1 data-[state=active]:ring-white/[0.04] [&_svg]:size-3.5 [&_svg]:transition-colors data-[state=active]:[&_svg]:text-primary',
         className,
       )}
       {...props}
@@ -158,7 +167,7 @@ export function TabsTrigger({ className, ...props }: React.ComponentPropsWithout
 }
 
 export function TabsContent({ className, ...props }: React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>) {
-  return <TabsPrimitive.Content className={cn('mt-4 focus-visible:outline-none', className)} {...props} />;
+  return <TabsPrimitive.Content className={cn('mt-4 animate-fade-in focus-visible:outline-none', className)} {...props} />;
 }
 
 export function PageHeader({ title, description, actions, icon, className }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; icon?: React.ReactNode; className?: string }) {
@@ -166,7 +175,7 @@ export function PageHeader({ title, description, actions, icon, className }: { t
     <div className={cn('mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between', className)}>
       <div className="flex items-start gap-3">
         {icon && (
-          <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary [&_svg]:size-5" style={{ backgroundColor: 'rgb(var(--c-primary) / 0.12)' }}>
+          <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary shadow-[0_8px_24px_-12px_rgb(var(--c-primary)/0.6)] ring-1 ring-inset ring-primary/20 [&_svg]:size-5" style={{ backgroundColor: 'rgb(var(--c-primary) / 0.12)' }}>
             {icon}
           </span>
         )}
@@ -182,7 +191,7 @@ export function PageHeader({ title, description, actions, icon, className }: { t
 
 export function Stat({ label, value, hint, icon, color, className }: { label: string; value: React.ReactNode; hint?: React.ReactNode; icon?: React.ReactNode; color?: string; className?: string }) {
   return (
-    <div className={cn('rounded-xl border border-line/60 bg-elevated/40 px-3.5 py-3', className)}>
+    <div className={cn('rounded-xl border border-line/60 bg-elevated/40 px-3.5 py-3 transition-all duration-200 ease-smooth hover:border-primary/25 hover:bg-elevated/70', className)}>
       <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted">
         {icon && <span className="[&_svg]:size-3.5" style={color ? { color } : undefined}>{icon}</span>}
         {label}

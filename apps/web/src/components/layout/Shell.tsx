@@ -171,7 +171,10 @@ function LogoMark({ className }: { className?: string }) {
       src="/icons/icon-192.png"
       alt="LifeOS"
       draggable={false}
-      className={cn('shrink-0 rounded-xl object-cover shadow-[0_6px_18px_-8px_rgba(22,184,166,0.65)] ring-1 ring-white/10', className)}
+      className={cn(
+        'shrink-0 rounded-xl object-cover shadow-[0_6px_18px_-8px_rgba(22,184,166,0.65)] ring-1 ring-white/10 transition-transform duration-300 ease-spring group-hover:-rotate-3 group-hover:scale-105',
+        className,
+      )}
     />
   );
 }
@@ -232,7 +235,7 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
   return (
     <div className="flex h-full flex-col">
       <div className={cn('flex items-center gap-2.5 px-4 pb-3 pt-4', collapsed && 'justify-center px-2')}>
-        <Link to="/" onClick={onNavigate} className="flex min-w-0 items-center gap-2.5" title="LifeOS — Inicio">
+        <Link to="/" onClick={onNavigate} className="group flex min-w-0 items-center gap-2.5" title="LifeOS — Inicio">
           <LogoMark className="size-9 shrink-0" />
           {!collapsed && (
             <span className="min-w-0 leading-tight">
@@ -281,17 +284,18 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
                     title={collapsed ? entry.label : undefined}
                     className={({ isActive }) =>
                       cn(
-                        'group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all',
+                        'group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all duration-200 ease-smooth',
                         collapsed && 'justify-center px-2',
                         isActive
-                          ? 'border-primary/25 bg-gradient-to-r from-primary/25 to-primary/5 text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]'
-                          : 'border-transparent text-muted hover:bg-elevated/70 hover:text-fg',
+                          ? 'border-primary/25 bg-gradient-to-r from-primary/25 to-primary/5 text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]'
+                          : 'border-transparent text-muted hover:translate-x-0.5 hover:bg-elevated/70 hover:text-fg',
                       )
                     }
                   >
                     {({ isActive }) => (
                       <>
-                        <Icon className={cn('size-[19px] shrink-0 transition-colors', isActive ? 'text-primary' : 'text-muted group-hover:text-fg')} />
+                        {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary shadow-[0_0_10px_rgb(var(--c-primary)/0.8)]" />}
+                        <Icon className={cn('size-[19px] shrink-0 transition-all duration-200 ease-spring', isActive ? 'scale-105 text-primary' : 'text-muted group-hover:scale-110 group-hover:text-fg')} />
                         {!collapsed && <span className="truncate">{entry.label}</span>}
                       </>
                     )}
@@ -328,18 +332,19 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
                   onClick={() => toggleGroup(entry.key)}
                   aria-expanded={open}
                   className={cn(
-                    'group flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition-all',
+                    'group relative flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition-all duration-200 ease-smooth',
                     active
-                      ? 'border-primary/25 bg-gradient-to-r from-primary/25 to-primary/5 text-fg'
-                      : 'border-transparent text-muted hover:bg-elevated/70 hover:text-fg',
+                      ? 'border-primary/25 bg-gradient-to-r from-primary/25 to-primary/5 text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]'
+                      : 'border-transparent text-muted hover:translate-x-0.5 hover:bg-elevated/70 hover:text-fg',
                   )}
                 >
-                  <Icon className={cn('size-[19px] shrink-0 transition-colors', active ? 'text-primary' : 'text-muted group-hover:text-fg')} />
+                  {active && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary shadow-[0_0_10px_rgb(var(--c-primary)/0.8)]" />}
+                  <Icon className={cn('size-[19px] shrink-0 transition-all duration-200 ease-spring', active ? 'scale-105 text-primary' : 'text-muted group-hover:scale-110 group-hover:text-fg')} />
                   <span className="min-w-0 flex-1 truncate leading-tight">{entry.label}</span>
-                  <ChevronRight className={cn('size-4 shrink-0 text-muted transition-transform duration-200', open && 'rotate-90')} />
+                  <ChevronRight className={cn('size-4 shrink-0 text-muted transition-transform duration-300 ease-smooth', open && 'rotate-90')} />
                 </button>
                 {open && (
-                  <ul className="mb-1 ml-[21px] mt-1 space-y-0.5 border-l border-line/60 pl-3">
+                  <ul className="mb-1 ml-[21px] mt-1 origin-top animate-fade-in space-y-0.5 border-l border-line/60 pl-3">
                     {entry.children.map((child) => (
                       <li key={child.to}>
                         <NavLink
@@ -348,14 +353,14 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
                           onClick={onNavigate}
                           className={({ isActive }) =>
                             cn(
-                              'relative flex items-center rounded-lg px-3 py-1.5 text-[13px] transition-colors',
-                              isActive ? 'bg-elevated/70 font-medium text-fg' : 'text-muted hover:bg-elevated/40 hover:text-fg',
+                              'relative flex items-center rounded-lg px-3 py-1.5 text-[13px] transition-all duration-200 ease-smooth',
+                              isActive ? 'bg-elevated/70 font-medium text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]' : 'text-muted hover:translate-x-0.5 hover:bg-elevated/40 hover:text-fg',
                             )
                           }
                         >
                           {({ isActive }) => (
                             <>
-                              <span className={cn('absolute -left-[17px] size-1.5 rounded-full transition-colors', isActive ? 'bg-primary' : 'bg-line')} />
+                              <span className={cn('absolute -left-[17px] size-1.5 rounded-full transition-all duration-300 ease-spring', isActive ? 'scale-125 bg-primary shadow-[0_0_8px_rgb(var(--c-primary)/0.9)]' : 'bg-line')} />
                               {child.label}
                             </>
                           )}
@@ -382,15 +387,16 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
                   title={collapsed ? item.label : undefined}
                   className={({ isActive }) =>
                     cn(
-                      'group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all',
+                      'group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all duration-200 ease-smooth',
                       collapsed && 'justify-center px-2',
-                      isActive ? 'border-primary/25 bg-gradient-to-r from-primary/25 to-primary/5 text-fg' : 'border-transparent text-muted hover:bg-elevated/70 hover:text-fg',
+                      isActive ? 'border-primary/25 bg-gradient-to-r from-primary/25 to-primary/5 text-fg' : 'border-transparent text-muted hover:translate-x-0.5 hover:bg-elevated/70 hover:text-fg',
                     )
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      <Icon className={cn('size-[19px] shrink-0', isActive ? 'text-primary' : 'text-muted group-hover:text-fg')} />
+                      {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary shadow-[0_0_10px_rgb(var(--c-primary)/0.8)]" />}
+                      <Icon className={cn('size-[19px] shrink-0 transition-all duration-200 ease-spring', isActive ? 'scale-105 text-primary' : 'text-muted group-hover:scale-110 group-hover:text-fg')} />
                       {!collapsed && <span className="truncate">{item.label}</span>}
                     </>
                   )}
@@ -410,15 +416,16 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
           title={collapsed ? 'Configuración' : undefined}
           className={({ isActive }) =>
             cn(
-              'flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all',
+              'group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all duration-200 ease-smooth',
               collapsed && 'justify-center px-2',
-              isActive ? 'border-primary/25 bg-primary/15 text-fg' : 'border-transparent text-muted hover:bg-elevated/70 hover:text-fg',
+              isActive ? 'border-primary/25 bg-primary/15 text-fg' : 'border-transparent text-muted hover:translate-x-0.5 hover:bg-elevated/70 hover:text-fg',
             )
           }
         >
           {({ isActive }) => (
             <>
-              <Settings className={cn('size-[19px] shrink-0', isActive ? 'text-primary' : 'text-muted')} />
+              {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary shadow-[0_0_10px_rgb(var(--c-primary)/0.8)]" />}
+              <Settings className={cn('size-[19px] shrink-0 transition-all duration-200 ease-spring', isActive ? 'scale-105 text-primary' : 'text-muted group-hover:rotate-45 group-hover:text-fg')} />
               {!collapsed && <span>Configuración</span>}
             </>
           )}
@@ -430,7 +437,7 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
             disabled={quitBusy}
             title={collapsed ? 'Salir de LifeOS' : 'Cierra el servidor local y la aplicación'}
             className={cn(
-              'mt-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium text-muted transition-all hover:border-danger/25 hover:bg-danger/10 hover:text-danger disabled:opacity-60',
+              'mt-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium text-muted transition-all duration-200 ease-smooth hover:-translate-y-px hover:border-danger/25 hover:bg-danger/10 hover:text-danger active:translate-y-0 disabled:opacity-60',
               collapsed && 'justify-center px-2',
             )}
           >
@@ -440,8 +447,8 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
         )}
       </div>
       {closed && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 text-center" style={{ backgroundColor: 'rgb(var(--c-bg))' }}>
-          <div className="max-w-sm">
+        <div className="fixed inset-0 z-[100] flex animate-fade-in items-center justify-center p-6 text-center" style={{ backgroundColor: 'rgb(var(--c-bg))' }}>
+          <div className="max-w-sm animate-rise">
             <LogoMark className="mx-auto size-16" />
             <h2 className="mt-4 text-xl font-semibold text-fg">LifeOS se ha cerrado</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">Ya puedes cerrar esta ventana del navegador. Todos tus datos están guardados en <code className="rounded bg-elevated px-1">data/lifeos.db</code>.</p>
@@ -571,8 +578,9 @@ function NotificationsBell() {
   // Notificaciones del sistema operativo (solo con la aplicación abierta y permiso concedido).
   const firstLoad = useRef(true);
   useEffect(() => {
-    if (!settings.browserNotifications || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-    const items = (data?.items ?? []).filter((n) => !n.readAt && !n.dismissedAt);
+    if (!data) return;
+    const canNotify = Boolean(settings.browserNotifications) && typeof Notification !== 'undefined' && Notification.permission === 'granted';
+    const items = (data.items ?? []).filter((n) => !n.readAt && !n.dismissedAt);
     const KEY = 'lifeos-seen-notifications';
     let stored: string[] = [];
     try {
@@ -581,18 +589,18 @@ function NotificationsBell() {
       stored = [];
     }
     const seen = new Set(stored);
-    if (firstLoad.current) {
-      firstLoad.current = false;
-      for (const n of items) seen.add(n.id);
-    } else {
-      for (const n of items) {
-        if (seen.has(n.id)) continue;
-        seen.add(n.id);
-        try {
-          new Notification(n.title, { body: n.body, tag: n.id });
-        } catch {
-          // El navegador puede bloquear la notificación; no es crítico.
-        }
+    // El primer lote siempre se marca como visto, aunque ahora mismo las notificaciones
+    // del sistema estén desactivadas: así activarlas después no muestra avisos antiguos.
+    const isFirst = firstLoad.current;
+    firstLoad.current = false;
+    for (const n of items) {
+      if (seen.has(n.id)) continue;
+      seen.add(n.id);
+      if (isFirst || !canNotify) continue;
+      try {
+        new Notification(n.title, { body: n.body, tag: n.id });
+      } catch {
+        // El navegador puede bloquear la notificación; no es crítico.
       }
     }
     localStorage.setItem(KEY, JSON.stringify([...seen].slice(-150)));
@@ -611,7 +619,7 @@ function NotificationsBell() {
         >
           <Bell className="size-[19px]" />
           {unread > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex min-w-[17px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold leading-[17px] text-white">
+            <span className="absolute -right-0.5 -top-0.5 flex min-w-[17px] animate-badge-pop items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold leading-[17px] text-white shadow-[0_0_10px_rgb(var(--c-danger)/0.6)]">
               {unread > 99 ? '99+' : unread}
             </span>
           )}
@@ -710,7 +718,7 @@ function Topbar() {
   const setMobileNavOpen = useUiStore((s) => s.setMobileNavOpen);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line/60 bg-bg/85 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line/60 bg-bg/80 px-4 shadow-[0_10px_30px_-24px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:px-6 lg:px-8">
       <button
         type="button"
         onClick={() => setMobileNavOpen(true)}
@@ -722,7 +730,9 @@ function Topbar() {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <h2 className="truncate text-[15px] font-semibold text-fg">{meta.title}</h2>
+          <h2 key={meta.title} className="animate-fade-in truncate text-[15px] font-semibold text-fg">
+            {meta.title}
+          </h2>
           {demo && <span className="rounded-md border border-secondary/40 bg-secondary/15 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-secondary">DEMO</span>}
         </div>
         <nav aria-label="Ruta de navegación" className="flex items-center gap-1 truncate text-[11px] text-muted">
@@ -775,7 +785,7 @@ function Topbar() {
       <Link
         to="/configuracion"
         title="Perfil y configuración"
-        className="hidden size-9 items-center justify-center rounded-full border border-primary/30 bg-primary/15 text-xs font-semibold text-primary transition-transform hover:scale-105 sm:flex"
+        className="hidden size-9 items-center justify-center rounded-full border border-primary/30 bg-primary/15 text-xs font-semibold text-primary transition-all duration-200 ease-spring hover:-translate-y-px hover:scale-105 hover:shadow-glow sm:flex"
         style={{ backgroundColor: `${settings.theme ? 'rgb(var(--c-primary) / 0.15)' : ''}` }}
       >
         {profile.name ? profile.name.trim().slice(0, 1).toUpperCase() : 'L'}
@@ -807,10 +817,14 @@ export function Shell() {
   }, [mobileNavOpen, setMobileNavOpen]);
 
   return (
-    <div className="min-h-screen">
+    <div className="relative min-h-screen">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="absolute -right-40 -top-52 size-[560px] animate-float rounded-full bg-primary/[0.09] blur-[130px]" />
+        <div className="absolute -bottom-56 -left-36 size-[460px] animate-float rounded-full bg-info/[0.06] blur-[130px] [animation-delay:-9s]" />
+      </div>
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 hidden border-r border-line/70 bg-sidebar transition-[width] duration-200 lg:block',
+          'fixed inset-y-0 left-0 z-40 hidden border-r border-line/70 bg-sidebar/95 shadow-[10px_0_40px_-24px_rgb(0_0_0/0.9)] backdrop-blur-xl transition-[width] duration-300 ease-smooth lg:block',
           sidebarCollapsed ? 'w-[78px]' : 'w-[268px]',
         )}
       >
@@ -819,17 +833,19 @@ export function Shell() {
 
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menú de navegación">
-          <div className="absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-[284px] flex-col border-r border-line bg-sidebar shadow-pop animate-fade-in">
+          <div className="absolute inset-0 animate-overlay-in bg-black/65 backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 flex w-[284px] animate-slide-in-left flex-col border-r border-line bg-sidebar shadow-pop">
             <SidebarContent collapsed={false} onNavigate={() => setMobileNavOpen(false)} onClose={() => setMobileNavOpen(false)} />
           </aside>
         </div>
       )}
 
-      <div className={cn('flex min-h-screen flex-col transition-[padding] duration-200', sidebarCollapsed ? 'lg:pl-[78px]' : 'lg:pl-[268px]')}>
+      <div className={cn('relative z-10 flex min-h-screen flex-col transition-[padding] duration-300 ease-smooth', sidebarCollapsed ? 'lg:pl-[78px]' : 'lg:pl-[268px]')}>
         <Topbar />
         <main className="mx-auto w-full max-w-[1680px] flex-1 px-4 py-5 sm:px-6 lg:px-8">
-          <Outlet />
+          <div key={location.pathname} className="page-enter">
+            <Outlet />
+          </div>
         </main>
         <footer className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-2 px-4 pb-5 pt-2 text-[11px] text-muted sm:px-6 lg:px-8">
           <span>LifeOS · datos locales en tu ordenador · sin telemetría</span>

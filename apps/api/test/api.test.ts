@@ -610,3 +610,62 @@ describe('Notificaciones, búsqueda y copias de seguridad', () => {
     expect(noConfirm.status).toBe(400);
   });
 });
+
+describe('Regresiones', () => {
+  function monthDate(monthsAgo: number): string {
+    const now = new Date();
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsAgo, 15)).toISOString().slice(0, 10);
+  }
+
+  it('el dashboard compara los ingresos y gastos solo con el mes anterior', async () => {
+    const cats = (await api('GET', '/api/financial-categories')).body.items;
+    const incomeCat = cats.find((c: any) => c.name === 'Ingresos por proyectos');
+    const expenseCat = cats.find((c: any) => c.kind === 'expense' && c.name !== 'Otros gastos');
+    await api('POST', '/api/financial-transactions', { type: 'income', categoryId: incomeCat.id, amountCents: 100000, date: monthDate(1) });
+    await api('POST', '/api/financial-transactions', { type: 'income', categoryId: incomeCat.id, amountCents: 500000, date: monthDate(2) });
+    await api('POST', '/api/financial-transactions', { type: 'expense', categoryId: expenseCat.id, amountCents: 20000, date: monthDate(1) });
+    await api('POST', '/api/financial-transactions', { type: 'expense', categoryId: expenseCat.id, amountCents: 70000, date: monthDate(3) });
+
+    const dash = await api('GET', '/api/dashboard');
+    expect(dash.body.kpis.business.prevIncomeCents).toBe(100000);
+    expect(dash.body.kpis.business.prevExpenseCents).toBe(20000);
+    expect(dash.body.kpis.business.incomeMonthCents).toBe(0);
+  });
+
+  it('conserva la fecha de completado de un tema si no cambia el estado', async () => {
+    const subject = (await api('POST', '/api/subjects', { name: 'Historia' })).body;
+    const mod = (await api('POST', '/api/study-modules', { name: 'Tema 1', subjectId: subject.id })).body;
+    const topic = (await api('POST', '/api/study-topics', { moduleId: mod.id, title: 'Introducción' })).body;
+    expect(topic.completed).toBe(false);
+    expect(topic.completedAt).toBeNull();
+
+    const done = await api('PATCH', `/api/study-topics/${topic.id}`, { completed: true });
+    expect(done.body.completed).toBe(true);
+    expect(done.body.completedAt).toBeTruthy();
+    const completedAt = done.body.completedAt;
+
+    // Editar el título y volver a enviar completed=true no debe mover la fecha.
+    const same = await api('PATCH', `/api/study-topics/${topic.id}`, { title: 'Introducción general', completed: true });
+    expect(same.body.title).toBe('Introducción general');
+    expect(same.body.completedAt).toBe(completedAt);
+
+    const undone = await api('PATCH', `/api/study-topics/${topic.id}`, { completed: false });
+    expect(undone.body.completed).toBe(false);
+    expect(undone.body.completedAt).toBeNull();
+  });
+
+  it('rechaza eventos del calendario con el fin anterior al inicio', async () => {
+    const badAllDay = await api('POST', '/api/calendar/events', { title: 'Viaje', startAt: today, endAt: addDaysISO(today, -1), allDay: true });
+    expect(badAllDay.status).toBe(400);
+
+    const startIso = zonedDateTimeToISO(today, '12:00', TZ);
+    const endIso = zonedDateTimeToISO(today, '11:00', TZ);
+    const badTimed = await api('POST', '/api/calendar/events', { title: 'Reunión', startAt: startIso, endAt: endIso, allDay: false });
+    expect(badTimed.status).toBe(400);
+
+    const ok = await api('POST', '/api/calendar/events', { title: 'Comida', startAt: startIso, endAt: zonedDateTimeToISO(today, '13:00', TZ), allDay: false });
+    expect(ok.status).toBe(201);
+    const badPatch = await api('PATCH', `/api/calendar/events/${ok.body.id}`, { endAt: zonedDateTimeToISO(today, '10:00', TZ) });
+    expect(badPatch.status).toBe(400);
+  });
+});

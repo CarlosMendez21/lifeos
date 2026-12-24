@@ -38,6 +38,7 @@ function normalizeEvent(input: any): any {
     if (!/^\d{4}-\d{2}-\d{2}/.test(startAt)) throw new HttpError(400, 'La fecha de inicio no es válida.');
     startAt = startAt.slice(0, 10);
     if (endAt) endAt = endAt.slice(0, 10);
+    if (endAt && endAt < startAt) throw new HttpError(400, 'La fecha de fin no puede ser anterior a la de inicio.');
   } else {
     assertISODateOrDateTime(startAt, 'Inicio');
     if (!startAt.includes('T')) throw new HttpError(400, 'Los eventos con hora necesitan fecha y hora de inicio.');
@@ -45,6 +46,7 @@ function normalizeEvent(input: any): any {
     if (endAt) {
       assertISODateOrDateTime(endAt, 'Fin');
       endAt = new Date(endAt.includes('T') ? endAt : `${endAt}T23:59:00`).toISOString();
+      if (endAt <= startAt) throw new HttpError(400, 'La fecha y hora de fin deben ser posteriores al inicio.');
     }
   }
   return { ...input, allDay, startAt, endAt, type: input.type ?? 'event' };

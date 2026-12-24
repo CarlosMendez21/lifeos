@@ -69,7 +69,7 @@ El icono de LifeOS (hoja con forma de L en degradado turquesa sobre azulejo oscu
 - **Frontend** (`apps/web`): React 18 + TypeScript + Vite, Tailwind CSS, componentes estilo shadcn/ui (Radix UI), Lucide, React Router, TanStack Query, React Hook Form + Zod, Recharts, Apache ECharts, FullCalendar, Zustand.
 - **Backend** (`apps/api`): Node.js + TypeScript, Fastify 5, Prisma 6 + SQLite, Zod, tsx.
 - **Compartido** (`packages/shared`): esquemas Zod, fechas, dinero, hábitos, finanzas, entrenamientos y analítica con pruebas unitarias.
-- **Pruebas**: Vitest (71 pruebas en shared, 21 en API).
+- **Pruebas**: Vitest (71 pruebas en shared, 24 en API).
 - **Empaquetado de escritorio**: `@yao-pkg/pkg` (runtime Node 22), esbuild, resedit (icono, versión y subsistema de ventana), sharp (iconos).
 
 ## Dónde están tus datos

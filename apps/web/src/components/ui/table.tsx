@@ -5,14 +5,14 @@ import { Button } from './button';
 
 export function TableWrap({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn('scrollbar-thin overflow-x-auto rounded-xl border border-line/70 bg-card', className)}>
+    <div className={cn('scrollbar-thin overflow-x-auto rounded-xl border border-line/70 bg-card shadow-soft', className)}>
       <table className="w-full min-w-[560px] border-collapse text-sm">{children}</table>
     </div>
   );
 }
 
 export function THead({ children }: { children: React.ReactNode }) {
-  return <thead className="border-b border-line/70 bg-elevated/40 text-left text-[11px] uppercase tracking-wide text-muted">{children}</thead>;
+  return <thead className="border-b border-line/70 bg-elevated/30 text-left text-[11px] uppercase tracking-wide text-muted">{children}</thead>;
 }
 
 export function TH({ className, ...props }: React.ThHTMLAttributes<HTMLTableCellElement>) {
@@ -24,7 +24,7 @@ export function TBody({ children }: { children: React.ReactNode }) {
 }
 
 export function TR({ className, ...props }: React.HTMLAttributes<HTMLTableRowElement>) {
-  return <tr className={cn('transition-colors hover:bg-elevated/30', className)} {...props} />;
+  return <tr className={cn('transition-colors duration-200 hover:bg-primary/[0.045]', className)} {...props} />;
 }
 
 export function TD({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {

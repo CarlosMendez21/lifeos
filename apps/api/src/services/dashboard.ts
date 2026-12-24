@@ -57,6 +57,7 @@ export async function buildDashboard(prisma: PrismaClient, periodInput?: string,
   const prevWeekStart = addDaysISO(weekStart, -7);
   const currentMonth = today.slice(0, 7);
   const prevMonthFrom = startOfMonthISO(addDaysISO(startOfMonthISO(today), -1));
+  const prevMonthKey = prevMonthFrom.slice(0, 7);
   const minDate = evolutionFrom < prevWeekStart ? evolutionFrom : prevWeekStart;
 
   const [
@@ -163,7 +164,8 @@ export async function buildDashboard(prisma: PrismaClient, periodInput?: string,
     p.tasks.filter((t) => t.status !== 'done').map((t) => ({ ...t, projectName: p.name, projectStatus: p.status })),
   );
   const monthTxnsFiltered = monthTxns.filter((t) => t.date.slice(0, 7) === currentMonth);
-  const prevMonthTxns = monthTxns.filter((t) => t.date.slice(0, 7) < currentMonth);
+  // Solo el mes anterior completo: los meses más antiguos no deben mezclarse en la comparación.
+  const prevMonthTxns = monthTxns.filter((t) => t.date.slice(0, 7) === prevMonthKey);
   const sumType = (list: typeof monthTxns, type: string) => list.filter((t) => t.type === type).reduce((a, t) => a + t.amountCents, 0);
   const incomeMonthCents = sumType(monthTxnsFiltered, 'income');
   const expenseMonthCents = sumType(monthTxnsFiltered, 'expense');

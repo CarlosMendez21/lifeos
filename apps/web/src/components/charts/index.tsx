@@ -90,7 +90,7 @@ export function LineTrend({ data, xKey, series, height = 230, xTickFormatter, va
         <RTooltip content={tooltipContent(tooltipLabelFormatter, valueFormatter) as any} cursor={{ stroke: 'rgb(var(--c-border))' }} />
         {showLegend && <Legend formatter={legendFormatter} iconType="circle" iconSize={8} wrapperStyle={{ paddingTop: 8 }} />}
         {series.map((s) => (
-          <Line key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={s.color} strokeWidth={2.4} dot={{ r: 2.5, strokeWidth: 0, fill: s.color }} activeDot={{ r: 4.5 }} connectNulls={false} />
+          <Line key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={s.color} strokeWidth={2.4} dot={{ r: 2.5, strokeWidth: 0, fill: s.color }} activeDot={{ r: 4.5, strokeWidth: 0 }} connectNulls={false} animationDuration={800} animationEasing="ease-out" />
         ))}
       </LineChart>
     </ResponsiveContainer>
@@ -116,7 +116,7 @@ export function AreaTrend({ data, xKey, series, height = 230, xTickFormatter, va
         <RTooltip content={tooltipContent(tooltipLabelFormatter, valueFormatter) as any} cursor={{ stroke: 'rgb(var(--c-border))' }} />
         {showLegend && <Legend formatter={legendFormatter} iconType="circle" iconSize={8} wrapperStyle={{ paddingTop: 8 }} />}
         {series.map((s, i) => (
-          <Area key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={s.color} strokeWidth={2.2} fill={`url(#${id}-${i})`} dot={false} activeDot={{ r: 4 }} connectNulls={false} />
+          <Area key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={s.color} strokeWidth={2.2} fill={`url(#${id}-${i})`} dot={false} activeDot={{ r: 4, strokeWidth: 0 }} connectNulls={false} animationDuration={800} animationEasing="ease-out" />
         ))}
       </AreaChart>
     </ResponsiveContainer>
@@ -142,7 +142,7 @@ export function BarSeries({ data, xKey, series, height = 230, stackId, xTickForm
         <RTooltip content={tooltipContent(tooltipLabelFormatter, valueFormatter) as any} cursor={{ fill: 'rgb(var(--c-elevated) / 0.4)' }} />
         {showLegend && series.length > 1 && <Legend formatter={legendFormatter} iconType="circle" iconSize={8} wrapperStyle={{ paddingTop: 8 }} />}
         {series.map((s) => (
-          <Bar key={s.key} dataKey={s.key} name={s.label} stackId={stackId} fill={s.color} radius={horizontal ? [0, 5, 5, 0] : [5, 5, 0, 0]} maxBarSize={horizontal ? 18 : 34} />
+          <Bar key={s.key} dataKey={s.key} name={s.label} stackId={stackId} fill={s.color} radius={horizontal ? [0, 5, 5, 0] : [5, 5, 0, 0]} maxBarSize={horizontal ? 18 : 34} animationDuration={750} animationEasing="ease-out" />
         ))}
       </BarChart>
     </ResponsiveContainer>
@@ -179,7 +179,7 @@ export function DonutChart({
       <div className="relative" style={{ width: height, height, flexShrink: 0, maxWidth: '100%' }}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Pie data={data} dataKey="value" nameKey="name" innerRadius="66%" outerRadius="92%" paddingAngle={2} stroke="none" isAnimationActive>
+            <Pie data={data} dataKey="value" nameKey="name" innerRadius="66%" outerRadius="92%" paddingAngle={2} stroke="none" isAnimationActive animationDuration={800} animationEasing="ease-out">
               {data.map((d, i) => (
                 <Cell key={d.name} fill={d.color || palette[i % palette.length]} />
               ))}
@@ -253,7 +253,7 @@ export function ScatterPlot({
             );
           }}
         />
-        <Scatter data={points} fill={color} fillOpacity={0.75} stroke={color} />
+        <Scatter data={points} fill={color} fillOpacity={0.75} stroke={color} animationDuration={700} />
       </ScatterChart>
     </ResponsiveContainer>
   );
@@ -276,7 +276,19 @@ export function EChart({ option, height = 280, className }: { option: EChartsOpt
     };
   }, []);
   useEffect(() => {
-    chartRef.current?.setOption({ backgroundColor: 'transparent', textStyle: { fontFamily: 'Inter Variable, Inter, sans-serif' }, ...option }, true);
+    chartRef.current?.setOption(
+      {
+        backgroundColor: 'transparent',
+        textStyle: { fontFamily: 'Inter Variable, Inter, sans-serif' },
+        animation: true,
+        animationDuration: 800,
+        animationDurationUpdate: 500,
+        animationEasing: 'cubicOut',
+        animationEasingUpdate: 'cubicOut',
+        ...option,
+      },
+      true,
+    );
   }, [option]);
   return <div ref={ref} className={className} style={{ width: '100%', height }} />;
 }
@@ -313,11 +325,11 @@ export function ChartCard({
   info?: string;
 }) {
   return (
-    <Card className={cn('flex flex-col overflow-hidden', className)}>
+    <Card className={cn('group/sec flex flex-col overflow-hidden hover:border-line hover:shadow-lift', className)}>
       <div className="flex flex-wrap items-start justify-between gap-2 px-5 pb-1 pt-4">
         <div className="flex min-w-0 items-center gap-2.5">
           {Icon && (
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `color-mix(in srgb, ${iconColor} 16%, transparent)`, color: iconColor }}>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ring-white/[0.06] transition-transform duration-300 ease-spring group-hover/sec:scale-105" style={{ backgroundColor: `color-mix(in srgb, ${iconColor} 16%, transparent)`, color: iconColor }}>
               <Icon className="size-[18px]" />
             </span>
           )}
@@ -341,7 +353,7 @@ export function ChartCard({
             <EmptyState compact icon={<ChartNoAxesColumn />} title={emptyText} description={emptyDescription} />
           </div>
         ) : (
-          children
+          <div className="animate-fade-in">{children}</div>
         )}
       </div>
       {footer && <div className="border-t border-line/50 px-5 py-2.5 text-xs text-muted">{footer}</div>}
@@ -433,7 +445,7 @@ export function HeatCalendar({ cells, valueNoun = 'completados', maxWeeks }: { c
                     ratio === null
                       ? `${formatISODate(cell.date)}: sin hábitos programados`
                       : `${formatISODate(cell.date)}: ${cell.completed ?? 0} de ${cell.scheduled ?? 0} ${valueNoun} (${Math.round(ratio * 100)} %)`;
-                  return <span key={j} title={tip} className="size-[13px] rounded-[3px] transition-transform hover:scale-125" style={{ backgroundColor: bg }} />;
+                  return <span key={j} title={tip} className="size-[13px] rounded-[3px] transition-transform duration-200 hover:scale-125 hover:ring-1 hover:ring-white/25" style={{ backgroundColor: bg }} />;
                 })}
               </div>
             ))}
