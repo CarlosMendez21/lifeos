@@ -206,7 +206,7 @@ export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 export const THEMES = ['teal', 'indigo', 'emerald', 'sunset'] as const;
 export const THEME_LABELS: Record<string, string> = {
-  teal: 'Océano (predeterminado)',
+  teal: 'Negro (predeterminado)',
   indigo: 'Índigo',
   emerald: 'Esmeralda',
   sunset: 'Atardecer',

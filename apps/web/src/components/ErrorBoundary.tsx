@@ -25,8 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
         <div className="w-full max-w-md rounded-2xl border border-line/80 bg-card/95 p-7 text-center shadow-pop">
-          <img src="/icons/icon-192.png" alt="" className="mx-auto size-12 rounded-xl" />
-          <h1 className="mt-4 text-lg font-semibold text-fg">Algo ha fallado en la interfaz</h1>
+          <h1 className="text-lg font-semibold text-fg">Algo ha fallado en la interfaz</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">Tus datos están a salvo en el ordenador. Recarga la página para continuar.</p>
           <pre className="mt-3 max-h-32 overflow-auto whitespace-pre-wrap rounded-lg bg-elevated p-2 text-left text-[11px] text-muted">{String(this.state.error.message)}</pre>
           <div className="mt-4 flex flex-wrap justify-center gap-2">

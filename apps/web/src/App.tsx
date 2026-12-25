@@ -41,10 +41,6 @@ const HabitTrackerPage = lazy(() => import('@/pages/habits/HabitTrackerPage'));
 function FullScreenMessage({ error, onRetry }: { error?: string; onRetry?: () => void }) {
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-6">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -right-32 -top-40 size-[460px] animate-float rounded-full bg-primary/[0.10] blur-[120px]" />
-        <div className="absolute -bottom-44 -left-28 size-[400px] animate-float rounded-full bg-info/[0.07] blur-[120px] [animation-delay:-8s]" />
-      </div>
       <div className="card-surface relative w-full max-w-md animate-rise rounded-2xl border border-line/80 bg-card/95 p-7 text-center shadow-pop backdrop-blur-xl">
         {error ? (
           <>

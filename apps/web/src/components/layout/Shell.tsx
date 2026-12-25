@@ -179,39 +179,6 @@ function LogoMark({ className }: { className?: string }) {
   );
 }
 
-function SidebarArt() {
-  return (
-    <div className="pointer-events-none relative mx-3 mb-3 h-[104px] overflow-hidden rounded-xl border border-line/50">
-      <svg viewBox="0 0 240 110" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#123240" />
-            <stop offset="100%" stopColor="#0a1620" />
-          </linearGradient>
-          <radialGradient id="sun" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FFC27D" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#F2A65A" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#17616d" />
-            <stop offset="100%" stopColor="#0c2a33" />
-          </linearGradient>
-          <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0f3c48" />
-            <stop offset="100%" stopColor="#07171e" />
-          </linearGradient>
-        </defs>
-        <rect width="240" height="110" fill="url(#sky)" />
-        <circle cx="170" cy="54" r="40" fill="url(#sun)" />
-        <circle cx="170" cy="54" r="15" fill="#F6B26B" />
-        <path d="M0 98 L44 48 L78 78 L110 54 L150 92 L182 68 L240 102 L240 110 L0 110 Z" fill="url(#m1)" />
-        <path d="M44 48 L56 61 L49 60 L44 66 L38 58 L34 56 Z" fill="#bfe9ec" opacity="0.35" />
-        <path d="M0 109 L38 74 L72 99 L102 79 L146 107 L188 88 L240 108 L240 110 L0 110 Z" fill="url(#m2)" />
-      </svg>
-    </div>
-  );
-}
-
 function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNavigate?: () => void; onClose?: () => void }) {
   const { pathname } = useLocation();
   const { expandedGroups, toggleGroup, toggleSidebar } = useUiStore();
@@ -406,8 +373,6 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
           })}
         </ul>
       </nav>
-
-      {!collapsed && <SidebarArt />}
 
       <div className="border-t border-line/60 px-3 py-3">
         <NavLink
@@ -818,10 +783,6 @@ export function Shell() {
 
   return (
     <div className="relative min-h-screen">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -right-40 -top-52 size-[560px] animate-float rounded-full bg-primary/[0.09] blur-[130px]" />
-        <div className="absolute -bottom-56 -left-36 size-[460px] animate-float rounded-full bg-info/[0.06] blur-[130px] [animation-delay:-9s]" />
-      </div>
       <aside
         className={cn(
           'fixed inset-y-0 left-0 z-40 hidden border-r border-line/70 bg-sidebar/95 shadow-[10px_0_40px_-24px_rgb(0_0_0/0.9)] backdrop-blur-xl transition-[width] duration-300 ease-smooth lg:block',

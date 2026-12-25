@@ -5,13 +5,13 @@
 /* ───────── Sistema de temas (tokens de diseño) ───────── */
 :root,
 [data-theme='teal'] {
-  --c-bg: 11 17 23;
-  --c-sidebar: 16 24 32;
-  --c-card: 22 33 43;
-  --c-elevated: 29 43 54;
-  --c-border: 43 58 69;
-  --c-fg: 243 246 248;
-  --c-muted: 148 166 178;
+  --c-bg: 0 0 0;
+  --c-sidebar: 9 9 11;
+  --c-card: 18 18 20;
+  --c-elevated: 27 27 30;
+  --c-border: 44 44 48;
+  --c-fg: 244 244 245;
+  --c-muted: 158 158 166;
   --c-primary: 22 184 166;
   --c-primary-fg: 4 24 22;
   --c-secondary: 242 166 90;
@@ -83,11 +83,6 @@
   body {
     @apply bg-bg text-fg font-sans antialiased;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    background-image:
-      radial-gradient(1100px 560px at 88% -12%, rgb(var(--c-primary) / 0.10), transparent 62%),
-      radial-gradient(900px 520px at -8% 108%, rgb(var(--c-info) / 0.07), transparent 60%),
-      radial-gradient(700px 400px at 50% 120%, rgb(var(--c-secondary) / 0.04), transparent 65%);
-    background-attachment: fixed;
     min-height: 100vh;
   }
   ::selection {
@@ -174,9 +169,6 @@
 /* ───────── Movimiento y acabado ───────── */
 .page-enter {
   animation: page-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.card-surface {
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0) 150px);
 }
 .shine {
   position: relative;

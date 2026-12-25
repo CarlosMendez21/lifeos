@@ -138,10 +138,6 @@ export default function Onboarding() {
 
   return (
     <div className="relative min-h-screen px-4 py-8 sm:px-6">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 right-[6%] size-[480px] animate-float rounded-full bg-primary/[0.10] blur-[130px]" />
-        <div className="absolute -bottom-48 left-[2%] size-[420px] animate-float rounded-full bg-info/[0.07] blur-[130px] [animation-delay:-9s]" />
-      </div>
       <div className="relative mx-auto w-full max-w-3xl">
         <div className="mb-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
