@@ -143,22 +143,25 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-4">
-      <div className="flex animate-rise flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-gradient text-2xl font-semibold tracking-tight sm:text-[26px]">¡Hola{firstName ? `, ${firstName}` : ''}!</h1>
-            {demo && <span className="rounded-md border border-secondary/40 bg-secondary/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-secondary">ENTORNO DEMO</span>}
-          </div>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-            <span className="inline-flex items-center gap-1.5 capitalize">
+      <section className="card-surface relative animate-rise overflow-hidden rounded-2xl border border-line/70 px-5 py-5 sm:px-6">
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-2/3 bg-[radial-gradient(ellipse_at_right,rgb(var(--c-primary)/0.16),transparent_68%)]" />
+        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary/90">
+              <span className="inline-block size-1.5 rounded-full bg-primary shadow-[0_0_10px_rgb(var(--c-primary))]" />
+              <span className="first-letter:uppercase">{formatDateLong(today)}</span>
+              {demo && <span className="rounded-md border border-secondary/40 bg-secondary/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-secondary">ENTORNO DEMO</span>}
+            </p>
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg sm:text-[30px]">
+              Hola{firstName ? `, ${firstName}` : ''}
+              <span className="text-primary">.</span>
+            </h1>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
               <CalendarDays className="size-3.5" />
-              {formatDateLong(today)}
-            </span>
-            <span className="opacity-50">·</span>
-            <span>{summaryLine}</span>
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+              <span>{summaryLine}</span>
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
           <Select value={data.period} onChange={(e) => changePeriod(e.target.value)} className="w-[150px]" aria-label="Período del dashboard" disabled={updateLayout.isPending}>
             {PERIOD_OPTIONS.map((p) => (
               <option key={p.value} value={p.value}>
@@ -174,8 +177,9 @@ export default function Dashboard() {
               <Plus /> Hábito
             </Link>
           </Button>
+          </div>
         </div>
-      </div>
+      </section>
 
       {visible.length === 0 && (
         <div className="card-surface animate-rise rounded-2xl border border-dashed border-line bg-card px-6 py-10 text-center shadow-soft">

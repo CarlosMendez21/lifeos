@@ -42,6 +42,7 @@ import { notificationMeta } from '@/lib/ui-maps';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { formatDateTimeLocal } from '@/lib/utils';
+import { Backdrop } from './Backdrop';
 
 // ───────────────────────── Navegación ─────────────────────────
 
@@ -683,7 +684,7 @@ function Topbar() {
   const setMobileNavOpen = useUiStore((s) => s.setMobileNavOpen);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line/60 bg-bg/80 px-4 shadow-[0_10px_30px_-24px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line/60 bg-bg/60 px-4 shadow-[0_10px_30px_-24px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:px-6 lg:px-8">
       <button
         type="button"
         onClick={() => setMobileNavOpen(true)}
@@ -783,9 +784,10 @@ export function Shell() {
 
   return (
     <div className="relative min-h-screen">
+      <Backdrop />
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 hidden border-r border-line/70 bg-sidebar/95 shadow-[10px_0_40px_-24px_rgb(0_0_0/0.9)] backdrop-blur-xl transition-[width] duration-300 ease-smooth lg:block',
+          'fixed inset-y-0 left-0 z-40 hidden border-r border-line/70 bg-sidebar/75 shadow-[10px_0_40px_-24px_rgb(0_0_0/0.9)] backdrop-blur-2xl transition-[width] duration-300 ease-smooth lg:block',
           sidebarCollapsed ? 'w-[78px]' : 'w-[268px]',
         )}
       >
@@ -795,7 +797,7 @@ export function Shell() {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menú de navegación">
           <div className="absolute inset-0 animate-overlay-in bg-black/65 backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-[284px] animate-slide-in-left flex-col border-r border-line bg-sidebar shadow-pop">
+          <aside className="absolute inset-y-0 left-0 flex w-[284px] animate-slide-in-left flex-col border-r border-line bg-sidebar/95 backdrop-blur-2xl shadow-pop">
             <SidebarContent collapsed={false} onNavigate={() => setMobileNavOpen(false)} onClose={() => setMobileNavOpen(false)} />
           </aside>
         </div>

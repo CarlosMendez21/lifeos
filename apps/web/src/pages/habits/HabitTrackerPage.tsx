@@ -337,7 +337,7 @@ export default function HabitTrackerPage() {
                                 )
                               ) : entry && (entry.value !== null || completed) ? (
                                 <>
-                                  <span className="leading-none tabular-nums">{entry.value ?? (completed ? '✓' : '—')}</span>
+                                  <span className="flex items-center justify-center leading-none tabular-nums">{entry.value ?? (completed ? <Check className="size-3.5" strokeWidth={3} /> : '—')}</span>
                                   <span className="mt-0.5 max-w-[46px] truncate text-[9px] font-normal opacity-80">{h.unit ?? ''}</span>
                                 </>
                               ) : (

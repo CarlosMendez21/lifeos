@@ -9,6 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useApp } from '@/lib/app-context';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Backdrop } from '@/components/layout/Backdrop';
 import { Field, Input, Select, Textarea, ColorPicker } from '@/components/ui/form';
 import { cn, kgFromUnit, numOrNull, weightLabel } from '@/lib/utils';
 
@@ -138,7 +139,8 @@ export default function Onboarding() {
 
   return (
     <div className="relative min-h-screen px-4 py-8 sm:px-6">
-      <div className="relative mx-auto w-full max-w-3xl">
+      <Backdrop />
+      <div className="relative z-10 mx-auto w-full max-w-3xl">
         <div className="mb-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Logo className="size-9" />

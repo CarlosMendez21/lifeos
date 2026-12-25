@@ -31,7 +31,7 @@ export function Progress({ value, color, className, trackClassName }: { value: n
   const pct = value === null || value === undefined || !Number.isFinite(value) ? 0 : Math.max(0, Math.min(100, value));
   return (
     <div className={cn('h-2 w-full overflow-hidden rounded-full bg-elevated', trackClassName)} role="progressbar" aria-valuenow={value ?? undefined} aria-valuemin={0} aria-valuemax={100}>
-      <div className={cn('h-full rounded-full bg-primary transition-[width] duration-700 ease-smooth', className)} style={{ width: `${pct}%`, ...(color ? { backgroundColor: color } : {}) }} />
+      <div className={cn('progress-fill h-full rounded-full bg-primary transition-[width] duration-700 ease-smooth', className)} style={{ width: `${pct}%`, ...(color ? { backgroundColor: color } : {}) }} />
     </div>
   );
 }
@@ -175,12 +175,12 @@ export function PageHeader({ title, description, actions, icon, className }: { t
     <div className={cn('mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between', className)}>
       <div className="flex items-start gap-3">
         {icon && (
-          <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary shadow-[0_8px_24px_-12px_rgb(var(--c-primary)/0.6)] ring-1 ring-inset ring-primary/20 [&_svg]:size-5" style={{ backgroundColor: 'rgb(var(--c-primary) / 0.12)' }}>
+          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary shadow-[0_10px_28px_-12px_rgb(var(--c-primary)/0.75)] ring-1 ring-inset ring-primary/25 [&_svg]:size-5" style={{ backgroundColor: 'rgb(var(--c-primary) / 0.12)' }}>
             {icon}
           </span>
         )}
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-fg sm:text-2xl">{title}</h1>
+          <h1 className="text-[22px] font-semibold tracking-tight text-fg sm:text-[27px]">{title}</h1>
           {description && <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p>}
         </div>
       </div>

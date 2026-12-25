@@ -21,28 +21,30 @@ function KpiCard({ to, title, icon: Icon, color, main, sub, ringValue, ringLabel
   return (
     <Link
       to={to}
-      className="shine group relative flex animate-rise items-center gap-3 overflow-hidden rounded-2xl border p-4 shadow-soft transition-all duration-300 ease-smooth hover:-translate-y-1 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+      title={ringLabel ? `${title} · ${ringLabel}` : title}
+      className="shine card-surface group relative flex animate-rise flex-col gap-2 overflow-hidden rounded-2xl border p-4 shadow-soft transition-all duration-300 ease-smooth hover:-translate-y-1 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
       style={{
-        borderColor: `color-mix(in srgb, ${color} 28%, rgb(var(--c-border)))`,
-        background: `linear-gradient(135deg, color-mix(in srgb, ${color} 15%, rgb(var(--c-card))) 0%, rgb(var(--c-card)) 58%)`,
+        borderColor: `color-mix(in srgb, ${color} 30%, rgb(var(--c-border)))`,
+        background: `linear-gradient(135deg, color-mix(in srgb, ${color} 16%, rgb(var(--c-card) / 0.6)) 0%, rgb(var(--c-card) / 0.62) 58%)`,
         animationDelay: `${index * 70}ms`,
       }}
     >
-      <span
-        className="flex size-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ring-white/[0.06] transition-transform duration-300 ease-spring group-hover:-rotate-3 group-hover:scale-110"
-        style={{ backgroundColor: `color-mix(in srgb, ${color} 20%, transparent)`, color }}
-      >
-        <Icon className="size-5" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{title}</p>
-        <p className="mt-0.5 truncate text-[15px] font-semibold leading-tight text-fg">{main}</p>
-        <p className="mt-0.5 truncate text-xs text-muted">{sub}</p>
+      <div className="flex items-center gap-2">
+        <span
+          className="flex size-9 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ring-white/[0.06] transition-transform duration-300 ease-spring group-hover:-rotate-3 group-hover:scale-110"
+          style={{ backgroundColor: `color-mix(in srgb, ${color} 20%, transparent)`, color }}
+        >
+          <Icon className="size-[18px]" />
+        </span>
+        <p className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-wider text-muted">{title}</p>
+        <ProgressRing value={ringValue} size={42} stroke={4.5} color={color} className="transition-transform duration-300 ease-spring group-hover:scale-105">
+          <span className="text-[10px] font-semibold tabular-nums text-fg">{ringValue === null ? '—' : pctLabel(ringValue).replace(' %', '%')}</span>
+        </ProgressRing>
       </div>
-      <ProgressRing value={ringValue} size={56} stroke={5.5} color={color} className="transition-transform duration-300 ease-spring group-hover:scale-105">
-        <span className="text-xs font-semibold tabular-nums text-fg">{ringValue === null ? '—' : pctLabel(ringValue).replace(' %', '%')}</span>
-        {ringLabel && <span className="mt-0.5 text-[9px] text-muted">{ringLabel}</span>}
-      </ProgressRing>
+      <div className="min-w-0">
+        <p className="truncate text-[15px] font-semibold leading-tight text-fg">{main}</p>
+        <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted">{sub}</p>
+      </div>
     </Link>
   );
 }

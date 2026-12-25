@@ -5,6 +5,7 @@ import { useApi } from '@/lib/hooks';
 import { AppProvider } from '@/lib/app-context';
 import type { AppSettings, Meta, UserProfile } from '@/lib/types';
 import { Shell } from '@/components/layout/Shell';
+import { Backdrop } from '@/components/layout/Backdrop';
 import { Button } from '@/components/ui/button';
 
 // Las páginas se cargan bajo demanda: la primera pantalla abre antes.
@@ -41,7 +42,8 @@ const HabitTrackerPage = lazy(() => import('@/pages/habits/HabitTrackerPage'));
 function FullScreenMessage({ error, onRetry }: { error?: string; onRetry?: () => void }) {
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-6">
-      <div className="card-surface relative w-full max-w-md animate-rise rounded-2xl border border-line/80 bg-card/95 p-7 text-center shadow-pop backdrop-blur-xl">
+      <Backdrop />
+      <div className="card-surface relative z-10 w-full max-w-md animate-rise rounded-2xl border border-line/80 bg-card/95 p-7 text-center shadow-pop backdrop-blur-xl">
         {error ? (
           <>
             <p className="text-base font-semibold text-fg">No se pudo iniciar LifeOS</p>
