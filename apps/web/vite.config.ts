@@ -21,6 +21,17 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    chunkSizeWarningLimit: 2200,
+    chunkSizeWarningLimit: 1800,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (id.includes('@fullcalendar')) return 'calendar';
+          if (id.includes('echarts') || id.includes('zrender') || id.includes('recharts') || id.includes('victory-vendor') || id.includes('d3-')) return 'charts';
+          if (id.includes('lucide-react')) return 'icons';
+          return undefined;
+        },
+      },
+    },
   },
 });

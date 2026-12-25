@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { useApi } from '@/lib/hooks';
@@ -5,35 +6,37 @@ import { AppProvider } from '@/lib/app-context';
 import type { AppSettings, Meta, UserProfile } from '@/lib/types';
 import { Shell } from '@/components/layout/Shell';
 import { Button } from '@/components/ui/button';
-import Onboarding from '@/pages/Onboarding';
-import Dashboard from '@/pages/Dashboard';
-import SearchPage from '@/pages/SearchPage';
-import NotFound from '@/pages/NotFound';
-import CalendarPage from '@/pages/CalendarPage';
-import NotificationsPage from '@/pages/NotificationsPage';
-import SettingsPage from '@/pages/SettingsPage';
-import HealthDashboard from '@/pages/health/HealthDashboard';
-import WorkoutsPage from '@/pages/health/WorkoutsPage';
-import WorkoutEditorPage from '@/pages/health/WorkoutEditorPage';
-import ExercisesPage from '@/pages/health/ExercisesPage';
-import NutritionPage from '@/pages/health/NutritionPage';
-import BodyPage from '@/pages/health/BodyPage';
-import CheckInPage from '@/pages/health/CheckInPage';
-import StudiesDashboard from '@/pages/studies/StudiesDashboard';
-import CoursesPage from '@/pages/studies/CoursesPage';
-import ModulesPage from '@/pages/studies/ModulesPage';
-import ModuleDetailPage from '@/pages/studies/ModuleDetailPage';
-import StudyTasksPage from '@/pages/studies/StudyTasksPage';
-import ExamsPage from '@/pages/studies/ExamsPage';
-import StudySessionsPage from '@/pages/studies/StudySessionsPage';
-import GradesPage from '@/pages/studies/GradesPage';
-import BusinessDashboard from '@/pages/business/BusinessDashboard';
-import ProjectsPage from '@/pages/business/ProjectsPage';
-import ProjectDetailPage from '@/pages/business/ProjectDetailPage';
-import FinancePage from '@/pages/business/FinancePage';
-import InvestmentsPage from '@/pages/business/InvestmentsPage';
-import HabitsDashboard from '@/pages/habits/HabitsDashboard';
-import HabitTrackerPage from '@/pages/habits/HabitTrackerPage';
+
+// Las páginas se cargan bajo demanda: la primera pantalla abre antes.
+const Onboarding = lazy(() => import('@/pages/Onboarding'));
+const Dashboard = lazy(() => import('@/pages/Dashboard'));
+const SearchPage = lazy(() => import('@/pages/SearchPage'));
+const NotFound = lazy(() => import('@/pages/NotFound'));
+const CalendarPage = lazy(() => import('@/pages/CalendarPage'));
+const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
+const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
+const HealthDashboard = lazy(() => import('@/pages/health/HealthDashboard'));
+const WorkoutsPage = lazy(() => import('@/pages/health/WorkoutsPage'));
+const WorkoutEditorPage = lazy(() => import('@/pages/health/WorkoutEditorPage'));
+const ExercisesPage = lazy(() => import('@/pages/health/ExercisesPage'));
+const NutritionPage = lazy(() => import('@/pages/health/NutritionPage'));
+const BodyPage = lazy(() => import('@/pages/health/BodyPage'));
+const CheckInPage = lazy(() => import('@/pages/health/CheckInPage'));
+const StudiesDashboard = lazy(() => import('@/pages/studies/StudiesDashboard'));
+const CoursesPage = lazy(() => import('@/pages/studies/CoursesPage'));
+const ModulesPage = lazy(() => import('@/pages/studies/ModulesPage'));
+const ModuleDetailPage = lazy(() => import('@/pages/studies/ModuleDetailPage'));
+const StudyTasksPage = lazy(() => import('@/pages/studies/StudyTasksPage'));
+const ExamsPage = lazy(() => import('@/pages/studies/ExamsPage'));
+const StudySessionsPage = lazy(() => import('@/pages/studies/StudySessionsPage'));
+const GradesPage = lazy(() => import('@/pages/studies/GradesPage'));
+const BusinessDashboard = lazy(() => import('@/pages/business/BusinessDashboard'));
+const ProjectsPage = lazy(() => import('@/pages/business/ProjectsPage'));
+const ProjectDetailPage = lazy(() => import('@/pages/business/ProjectDetailPage'));
+const FinancePage = lazy(() => import('@/pages/business/FinancePage'));
+const InvestmentsPage = lazy(() => import('@/pages/business/InvestmentsPage'));
+const HabitsDashboard = lazy(() => import('@/pages/habits/HabitsDashboard'));
+const HabitTrackerPage = lazy(() => import('@/pages/habits/HabitTrackerPage'));
 
 function FullScreenMessage({ error, onRetry }: { error?: string; onRetry?: () => void }) {
   return (
@@ -68,6 +71,15 @@ function FullScreenMessage({ error, onRetry }: { error?: string; onRetry?: () =>
   );
 }
 
+function PageFallback() {
+  return (
+    <div className="flex min-h-[45vh] items-center justify-center gap-2 text-sm text-muted">
+      <Loader2 className="size-4 animate-spin text-primary" />
+      Cargando…
+    </div>
+  );
+}
+
 export default function App() {
   const settingsQ = useApi<AppSettings>('/api/settings');
   const profileQ = useApi<UserProfile>('/api/profile');
@@ -91,40 +103,42 @@ export default function App() {
 
   return (
     <AppProvider settings={settingsQ.data} profile={profileQ.data} meta={metaQ.data}>
-      <Routes>
-        <Route path="/onboarding" element={onboarded ? <Navigate to="/" replace /> : <Onboarding />} />
-        <Route element={onboarded ? <Shell /> : <Navigate to="/onboarding" replace />}>
-          <Route index element={<Dashboard />} />
-          <Route path="salud" element={<HealthDashboard />} />
-          <Route path="salud/entrenamientos" element={<WorkoutsPage />} />
-          <Route path="salud/entrenamientos/nuevo" element={<WorkoutEditorPage />} />
-          <Route path="salud/entrenamientos/:id" element={<WorkoutEditorPage />} />
-          <Route path="salud/ejercicios" element={<ExercisesPage />} />
-          <Route path="salud/alimentacion" element={<NutritionPage />} />
-          <Route path="salud/corporal" element={<BodyPage />} />
-          <Route path="salud/estado" element={<CheckInPage />} />
-          <Route path="estudios" element={<StudiesDashboard />} />
-          <Route path="estudios/cursos" element={<CoursesPage />} />
-          <Route path="estudios/modulos" element={<ModulesPage />} />
-          <Route path="estudios/modulos/:id" element={<ModuleDetailPage />} />
-          <Route path="estudios/tareas" element={<StudyTasksPage />} />
-          <Route path="estudios/examenes" element={<ExamsPage />} />
-          <Route path="estudios/sesiones" element={<StudySessionsPage />} />
-          <Route path="estudios/calificaciones" element={<GradesPage />} />
-          <Route path="negocios" element={<BusinessDashboard />} />
-          <Route path="negocios/proyectos" element={<ProjectsPage />} />
-          <Route path="negocios/proyectos/:id" element={<ProjectDetailPage />} />
-          <Route path="negocios/finanzas" element={<FinancePage />} />
-          <Route path="negocios/inversiones" element={<InvestmentsPage />} />
-          <Route path="habitos" element={<HabitsDashboard />} />
-          <Route path="habitos/tracker" element={<HabitTrackerPage />} />
-          <Route path="calendario" element={<CalendarPage />} />
-          <Route path="notificaciones" element={<NotificationsPage />} />
-          <Route path="configuracion" element={<SettingsPage />} />
-          <Route path="buscar" element={<SearchPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
+      <Suspense fallback={<FullScreenMessage />}>
+        <Routes>
+          <Route path="/onboarding" element={onboarded ? <Navigate to="/" replace /> : <Onboarding />} />
+          <Route element={onboarded ? <Shell /> : <Navigate to="/onboarding" replace />}>
+            <Route index element={<Suspense fallback={<PageFallback />}><Dashboard /></Suspense>} />
+            <Route path="salud" element={<Suspense fallback={<PageFallback />}><HealthDashboard /></Suspense>} />
+            <Route path="salud/entrenamientos" element={<Suspense fallback={<PageFallback />}><WorkoutsPage /></Suspense>} />
+            <Route path="salud/entrenamientos/nuevo" element={<Suspense fallback={<PageFallback />}><WorkoutEditorPage /></Suspense>} />
+            <Route path="salud/entrenamientos/:id" element={<Suspense fallback={<PageFallback />}><WorkoutEditorPage /></Suspense>} />
+            <Route path="salud/ejercicios" element={<Suspense fallback={<PageFallback />}><ExercisesPage /></Suspense>} />
+            <Route path="salud/alimentacion" element={<Suspense fallback={<PageFallback />}><NutritionPage /></Suspense>} />
+            <Route path="salud/corporal" element={<Suspense fallback={<PageFallback />}><BodyPage /></Suspense>} />
+            <Route path="salud/estado" element={<Suspense fallback={<PageFallback />}><CheckInPage /></Suspense>} />
+            <Route path="estudios" element={<Suspense fallback={<PageFallback />}><StudiesDashboard /></Suspense>} />
+            <Route path="estudios/cursos" element={<Suspense fallback={<PageFallback />}><CoursesPage /></Suspense>} />
+            <Route path="estudios/modulos" element={<Suspense fallback={<PageFallback />}><ModulesPage /></Suspense>} />
+            <Route path="estudios/modulos/:id" element={<Suspense fallback={<PageFallback />}><ModuleDetailPage /></Suspense>} />
+            <Route path="estudios/tareas" element={<Suspense fallback={<PageFallback />}><StudyTasksPage /></Suspense>} />
+            <Route path="estudios/examenes" element={<Suspense fallback={<PageFallback />}><ExamsPage /></Suspense>} />
+            <Route path="estudios/sesiones" element={<Suspense fallback={<PageFallback />}><StudySessionsPage /></Suspense>} />
+            <Route path="estudios/calificaciones" element={<Suspense fallback={<PageFallback />}><GradesPage /></Suspense>} />
+            <Route path="negocios" element={<Suspense fallback={<PageFallback />}><BusinessDashboard /></Suspense>} />
+            <Route path="negocios/proyectos" element={<Suspense fallback={<PageFallback />}><ProjectsPage /></Suspense>} />
+            <Route path="negocios/proyectos/:id" element={<Suspense fallback={<PageFallback />}><ProjectDetailPage /></Suspense>} />
+            <Route path="negocios/finanzas" element={<Suspense fallback={<PageFallback />}><FinancePage /></Suspense>} />
+            <Route path="negocios/inversiones" element={<Suspense fallback={<PageFallback />}><InvestmentsPage /></Suspense>} />
+            <Route path="habitos" element={<Suspense fallback={<PageFallback />}><HabitsDashboard /></Suspense>} />
+            <Route path="habitos/tracker" element={<Suspense fallback={<PageFallback />}><HabitTrackerPage /></Suspense>} />
+            <Route path="calendario" element={<Suspense fallback={<PageFallback />}><CalendarPage /></Suspense>} />
+            <Route path="notificaciones" element={<Suspense fallback={<PageFallback />}><NotificationsPage /></Suspense>} />
+            <Route path="configuracion" element={<Suspense fallback={<PageFallback />}><SettingsPage /></Suspense>} />
+            <Route path="buscar" element={<Suspense fallback={<PageFallback />}><SearchPage /></Suspense>} />
+            <Route path="*" element={<Suspense fallback={<PageFallback />}><NotFound /></Suspense>} />
+          </Route>
+        </Routes>
+      </Suspense>
     </AppProvider>
   );
 }

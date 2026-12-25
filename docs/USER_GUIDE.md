@@ -9,7 +9,7 @@
 
 Si es la primera vez que lo pruebas y no quieres llenar tus datos reales, usa `npm run demo` (puerto 8788, base separada con datos ficticios).
 
-**Cerrar LifeOS:** en la app de escritorio, pulsa **Salir de LifeOS** al final de la barra lateral. Detiene el servidor y muestra un aviso de que ya puedes cerrar la ventana. Si solo cierras la ventana, LifeOS queda en segundo plano y el siguiente doble clic en `LifeOS.exe` abre la ventana al instante. En la versión de navegador, `Ctrl+C` en la terminal o cerrar la ventana del lanzador.
+**Cerrar LifeOS:** en la app de escritorio, pulsa **Salir de LifeOS** al final de la barra lateral. Detiene el servidor y muestra un aviso de que ya puedes cerrar la ventana. Si solo cierras la ventana, el servidor se apaga solo en unos 3 minutos. Al arrancar, LifeOS guarda una copia automática en `backups/` (como máximo una cada 20 horas). En la versión de navegador, `Ctrl+C` en la terminal o cerrar la ventana del lanzador.
 
 ## Inicio (dashboard)
 

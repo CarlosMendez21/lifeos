@@ -227,6 +227,10 @@ export async function registerBackupRoutes(app: FastifyInstance, prisma: PrismaC
 
   app.post('/api/backup/restore', async (req) => {
     const body = parseWith(backupRestoreSchema, req.body, 'Copia de seguridad inválida');
+    const meta = (req.body as { meta?: { app?: unknown } } | null)?.meta;
+    if (meta && meta.app !== undefined && meta.app !== 'LifeOS') {
+      throw new HttpError(400, 'El archivo no es una copia de seguridad de LifeOS.');
+    }
     const data = body.data ?? {};
     const unknown = Object.keys(data).filter((k) => !(EXPORT_MODELS as readonly string[]).includes(k));
     if (unknown.length > 0) throw new HttpError(400, `El archivo contiene colecciones desconocidas: ${unknown.join(', ')}`);
@@ -236,26 +240,50 @@ export async function registerBackupRoutes(app: FastifyInstance, prisma: PrismaC
     for (const key of Object.keys(data)) {
       if (!Array.isArray(data[key])) throw new HttpError(400, `La colección "${key}" debe ser una lista.`);
     }
+    // Comprobación previa: cada elemento debe ser un registro (objeto) antes de tocar la base.
+    for (const model of EXPORT_MODELS) {
+      const rows = (data[model] ?? []) as unknown[];
+      for (let i = 0; i < rows.length; i += 1) {
+        const row = rows[i];
+        if (typeof row !== 'object' || row === null || Array.isArray(row)) {
+          throw new HttpError(400, `La copia no es válida: «${model}» (fila ${i + 1}) no es un registro válido. No se ha cambiado ningún dato.`);
+        }
+      }
+    }
 
     const deleteOrder = [...EXPORT_MODELS].reverse();
     const counts: Record<string, number> = {};
-    await prisma.$transaction(
-      async (tx) => {
-        for (const model of deleteOrder) await (tx as any)[model].deleteMany();
-        for (const model of EXPORT_MODELS) {
-          const rows = (data[model] ?? []) as Record<string, unknown>[];
-          counts[model] = rows.length;
-          for (const row of rows) {
-            const clean: Record<string, unknown> = {};
-            for (const [k, v] of Object.entries(row)) {
-              if (v !== undefined) clean[k] = v;
+    let currentModel = '';
+    let currentRow = -1;
+    try {
+      await prisma.$transaction(
+        async (tx) => {
+          for (const model of deleteOrder) await (tx as any)[model].deleteMany();
+          for (const model of EXPORT_MODELS) {
+            currentModel = model;
+            const rows = (data[model] ?? []) as Record<string, unknown>[];
+            counts[model] = rows.length;
+            for (let i = 0; i < rows.length; i += 1) {
+              currentRow = i;
+              const row = rows[i];
+              const clean: Record<string, unknown> = {};
+              for (const [k, v] of Object.entries(row)) {
+                if (v !== undefined) clean[k] = v;
+              }
+              await (tx as any)[model].create({ data: clean });
             }
-            await (tx as any)[model].create({ data: clean });
           }
-        }
-      },
-      { timeout: 120000, maxWait: 10000 },
-    );
+        },
+        { timeout: 120000, maxWait: 10000 },
+      );
+    } catch (err) {
+      if (err instanceof HttpError) throw err;
+      // La transacción se deshace: la base queda como estaba.
+      throw new HttpError(
+        400,
+        `La copia no es válida: fallo al restaurar «${currentModel}» (fila ${currentRow + 1}). No se ha cambiado ningún dato.`,
+      );
+    }
     await ensureDefaults(prisma);
     await generateNotifications(prisma);
     return { ok: true, restored: counts };

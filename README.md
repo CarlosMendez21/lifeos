@@ -11,7 +11,8 @@ Haz doble clic en **`C:\LifeOS\LifeOS.exe`**. No hace falta abrir una terminal n
 - Se abre en una **ventana propia de aplicación** (sin pestañas ni barra de direcciones) con el logo de LifeOS en la ventana y en la barra de tareas.
 - La primera vez crea la base de datos en `C:\LifeOS\data\lifeos.db` (junto al ejecutable) y muestra el asistente inicial.
 - Si haces doble clic otra vez con LifeOS ya abierto, solo se abre una ventana nueva (instancia única).
-- Para cerrar la aplicación por completo: **Salir de LifeOS**, al final de la barra lateral.
+- Para cerrar la aplicación por completo: **Salir de LifeOS**, al final de la barra lateral (si solo cierras la ventana, se apaga sola en unos minutos).
+- Al arrancar crea una copia automática en `backups/` (como máximo una cada 20 horas; guarda las 14 últimas).
 - Datos y registro: `data\lifeos.db` y `data\lifeos.log` (misma carpeta `data\` de siempre; se puede copiar o respaldar igual).
 
 Volver a generar el ejecutable tras cambiar el código:

@@ -1,5 +1,9 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { addDaysISO, todayISO, zonedDateTimeToISO } from '@lifeos/shared';
+import { runAutoBackup, shouldRunAutoBackup } from '../src/services/autoBackup';
 import { api, closeTestApp, initTestApp, resetDb } from './helpers';
 
 const TZ = 'Europe/Madrid';
@@ -667,5 +671,64 @@ describe('Regresiones', () => {
     expect(ok.status).toBe(201);
     const badPatch = await api('PATCH', `/api/calendar/events/${ok.body.id}`, { endAt: zonedDateTimeToISO(today, '10:00', TZ) });
     expect(badPatch.status).toBe(400);
+  });
+
+  it('rechaza una copia con datos inválidos y no pierde los datos actuales', async () => {
+    await api('POST', '/api/notes', { text: 'Nota actual' });
+    const exported = await api('GET', '/api/backup/export');
+
+    const badData = JSON.parse(JSON.stringify(exported.body.data));
+    // Entrada de hábito que apunta a un hábito que no existe en la copia.
+    badData.habitEntry = [{ id: 'entrada-rota', habitId: 'no-existe', date: today, completed: true }];
+    const invalidRow = await api('POST', '/api/backup/restore', { confirm: true, data: badData });
+    expect(invalidRow.status).toBe(400);
+    expect(invalidRow.body.error).toContain('No se ha cambiado ningún dato');
+    const notes = await api('GET', '/api/notes');
+    expect(notes.body.items.map((n: any) => n.text)).toEqual(['Nota actual']);
+
+    const wrongApp = await api('POST', '/api/backup/restore', { confirm: true, meta: { app: 'OtraApp' }, data: exported.body.data });
+    expect(wrongApp.status).toBe(400);
+
+    const notAnObject = JSON.parse(JSON.stringify(exported.body.data));
+    notAnObject.quickNote = ['texto suelto'];
+    expect((await api('POST', '/api/backup/restore', { confirm: true, data: notAnObject })).status).toBe(400);
+  });
+});
+
+describe('Copias de seguridad automáticas', () => {
+  it('crea como máximo una copia cada 20 horas y borra las antiguas', async () => {
+    expect(shouldRunAutoBackup(null, 0)).toBe(true);
+    expect(shouldRunAutoBackup(0, 19 * 3600_000)).toBe(false);
+    expect(shouldRunAutoBackup(0, 21 * 3600_000)).toBe(true);
+
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lifeos-auto-'));
+    try {
+      const dbFile = path.join(dir, 'lifeos.db');
+      fs.writeFileSync(dbFile, 'datos de prueba');
+      const backups = path.join(dir, 'backups');
+      const fakePrisma = { $queryRawUnsafe: async () => [] } as any;
+      const t0 = Date.now();
+
+      const first = await runAutoBackup(fakePrisma, dbFile, backups, t0);
+      expect(first).toBeTruthy();
+      expect(path.basename(first!)).toMatch(/^lifeos-auto-\d{8}-\d{6}\.db$/);
+      expect(fs.readFileSync(first!, 'utf8')).toBe('datos de prueba');
+
+      // Segunda pasada 10 minutos después: no crea otra copia.
+      expect(await runAutoBackup(fakePrisma, dbFile, backups, t0 + 10 * 60_000)).toBeNull();
+
+      // Pasadas 21 horas sí crea una nueva.
+      const second = await runAutoBackup(fakePrisma, dbFile, backups, t0 + 21 * 3600_000);
+      expect(second).toBeTruthy();
+      expect(fs.readdirSync(backups).filter((n) => n.endsWith('.db'))).toHaveLength(2);
+
+      // Con más de 14 copias se conservan solo las más recientes.
+      for (let i = 2; i < 18; i += 1) {
+        await runAutoBackup(fakePrisma, dbFile, backups, t0 + i * 22 * 3600_000);
+      }
+      expect(fs.readdirSync(backups).filter((n) => n.endsWith('.db')).length).toBeLessThanOrEqual(14);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

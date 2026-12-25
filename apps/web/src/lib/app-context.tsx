@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { todayISO } from '@lifeos/shared';
 import type { AppSettings, Meta, UserProfile } from './types';
+import { api } from './api';
 
 export interface AppContextValue {
   settings: AppSettings;
@@ -21,6 +22,17 @@ export function AppProvider({ settings, profile, meta, children }: { settings: A
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  // App de escritorio: avisa de que la ventana sigue abierta. Si deja de avisar, el servidor se apaga.
+  useEffect(() => {
+    if (!meta.packaged) return;
+    const ping = () => {
+      void api.post('/api/presence').catch(() => {});
+    };
+    ping();
+    const id = window.setInterval(ping, 20_000);
+    return () => window.clearInterval(id);
+  }, [meta.packaged]);
 
   const value = useMemo<AppContextValue>(() => {
     const tz = settings.timezone || 'Europe/Madrid';

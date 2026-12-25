@@ -17,7 +17,7 @@
 2. La primera vez tarda un par de segundos en preparar la base de datos (se crea `data\lifeos.db` junto al ejecutable) y se abre una **ventana propia de aplicación** con el icono de LifeOS (sin pestañas ni barra de direcciones, usando Edge o Chrome). Si no hay ninguno, se abre el navegador predeterminado en `http://127.0.0.1:8787`.
 3. Completa el asistente inicial. A partir de ahí, cada doble clic abre la app al instante.
 4. Si haces doble clic con LifeOS ya en marcha, solo se abre otra ventana (no se lanza un segundo servidor).
-5. Para **cerrar LifeOS por completo**, pulsa **Salir de LifeOS** al final de la barra lateral (detiene el servidor y muestra un aviso de cierre). Cerrar solo la ventana deja el servidor en segundo plano para que el siguiente doble clic sea inmediato; si quieres forzar el cierre, usa el Administrador de tareas o `taskkill /IM LifeOS.exe /F`.
+5. Para **cerrar LifeOS por completo**, pulsa **Salir de LifeOS** al final de la barra lateral (detiene el servidor y muestra un aviso de cierre). Si solo cierras la ventana, el servidor se apaga solo en unos 3 minutos. Al arrancar se crea una copia automática en `backups/` como máximo una vez cada 20 horas (se conservan las 14 últimas).
 
 Notas:
 - El ejecutable no está firmado con un certificado de pago. En **este** equipo (creado localmente) Windows no suele mostrar avisos; si copias el `.exe` a otro PC, SmartScreen puede pedir confirmar «Más información → Ejecutar de todas formas».
@@ -36,7 +36,7 @@ Notas:
 3. **Opción A — lanzador:** haz doble clic en `Iniciar-LifeOS.cmd`.
    - Si es la primera vez (no existe `node_modules`), ejecuta `npm run setup` automáticamente.
    - Después ejecuta `node scripts/launch.mjs`, que compila la web si no existe `apps/web/dist`, arranca el servidor local en `http://127.0.0.1:8787` y abre el navegador cuando está listo.
-   - Deja la ventana abierta mientras uses la aplicación. `Ctrl+C` o cerrar la ventana detiene el servidor.
+   - Deja la ventana abierta mientras uses la aplicación. `Ctrl+C` o cerrar la ventana del lanzador detiene el servidor.
 4. **Opción B — manual:**
    ```bash
    cd C:\LifeOS
@@ -156,7 +156,7 @@ PORT="8787"
 | --- | --- | --- |
 | Al hacer doble clic en `LifeOS.exe` no aparece nada | Puertos ocupados por otro programa o error al arrancar | Revisa `data\lifeos.log`; cierra el programa que use el 8787 o define `PORT` |
 | SmartScreen avisa al abrir el `.exe` en otro PC | Ejecutable sin firma de pago | «Más información → Ejecutar de todas formas» (el archivo es local y no descarga nada) |
-| Cierro la ventana y el proceso sigue | El servidor queda en segundo plano para reapertura instantánea | Pulsa «Salir de LifeOS» en la barra lateral o `taskkill /IM LifeOS.exe /F` |
+| Cierro la ventana y el proceso tarda en cerrarse | El servidor espera hasta 3 minutos por si vuelves a abrir la ventana | Espera un momento, pulsa «Salir de LifeOS» o usa el Administrador de tareas |
 | Quiero empezar de cero con el `.exe` | Datos antiguos | Cierra LifeOS, guarda/renombra `data\lifeos.db` y vuelve a abrir `LifeOS.exe` (se crea una BD nueva) |
 | «No se ha encontrado Node.js» al abrir el `.cmd` | Node no está en el PATH | Instala Node 20+ y cierra y abre la ventana (o usa `LifeOS.exe`) |
 | La web carga pero muestra «No se pudo iniciar LifeOS» | La API no está en marcha | Ejecuta `npm run launch` o `npm run dev`; comprueba `http://127.0.0.1:8787/api/health` |

@@ -190,7 +190,17 @@ const previousSubsystem = patched.readUInt16LE(subsystemOffset);
 patched.writeUInt16LE(2, subsystemOffset);
 console.log(`  ✓ subsistema ${previousSubsystem} → 2 (aplicación de ventana)`);
 
-fs.writeFileSync(finalExe, patched);
+try {
+  fs.writeFileSync(finalExe, patched);
+} catch (err) {
+  if (err?.code === 'EBUSY' || err?.code === 'EPERM') {
+    console.error('✗ No se pudo escribir LifeOS.exe porque la aplicación está abierta.');
+    console.error('  Usa «Salir de LifeOS» en la barra lateral, espera a que se cierre y vuelve a ejecutar: npm run exe');
+  } else {
+    console.error(`✗ No se pudo escribir LifeOS.exe: ${err?.message ?? err}`);
+  }
+  process.exit(1);
+}
 fs.rmSync(rawExe, { force: true });
 const sizeMb = (fs.statSync(finalExe).size / (1024 * 1024)).toFixed(1);
 console.log(`\n✓ Ejecutable listo: ${finalExe} (${sizeMb} MB)`);

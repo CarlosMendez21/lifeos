@@ -1,6 +1,17 @@
 # Estado del proyecto
 
-**Versión:** 1.0.0 · **Fecha:** 24 de diciembre de 2026 · **Ubicación:** `C:\LifeOS`
+**Versión:** 1.0.0 · **Fecha:** 25 de diciembre de 2026 · **Ubicación:** `C:\LifeOS`
+
+## Mejoras aplicadas (25 de diciembre de 2026)
+
+- **Cierre solo al cerrar la ventana**: la interfaz avisa cada 20 s de que la ventana sigue abierta (`POST /api/presence`). Si pasan 3 minutos sin aviso (ventana cerrada), la app de escritorio apaga el servidor. «Salir de LifeOS» sigue cerrando al instante.
+- **Copia de seguridad automática**: al arrancar `LifeOS.exe` se crea una copia de la base en `backups/lifeos-auto-YYYYMMDD-HHMMSS.db` si la última tiene más de 20 horas. Se conservan las 14 más recientes. No se ejecuta en modo demo.
+- **Restauración más segura**: la copia se comprueba antes de tocar la base (metadatos de LifeOS, listas y registros válidos). Si falla un registro, la transacción se deshace y el error 400 indica la colección y la fila; no se pierde ningún dato.
+- **Carga por rutas**: cada página se descarga bajo demanda (React.lazy) y los gráficos, el calendario y los iconos van en grupos aparte. La primera carga pasa de un único archivo de ~2,8 MB a ~325 KB (99 KB gzip) más los grupos que se usen.
+- **Pantalla de error**: si la interfaz falla, se muestra un aviso con el error, «Recargar» e «Ir al inicio» en vez de una página en blanco.
+- **`LifeOS.exe` regenerado** con todos los cambios y aviso claro si el ejecutable está en uso al reconstruirlo (`npm run exe`).
+
+Comprobaciones: `npm run typecheck` (0 errores), `npm run test` (71/71 shared y 26/26 API, con pruebas nuevas de restauración inválida y copia automática), `npm run build` y `npm run exe` correctos. Prueba del `.exe` nuevo con datos temporales en el puerto 8791: salud, metadatos (`packaged:true`), `/api/presence` (`tracked:true`), web dividida y copia automática creada.
 
 ## Revisión posterior (24 de diciembre de 2026)
 
@@ -42,7 +53,7 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 - [x] Página 404.
 
 ### App de escritorio y logos
-- [x] **`LifeOS.exe`**: ejecutable único de Windows (66,7 MB, sin necesidad de Node) con servidor Fastify + Prisma + web compilada + runtime Node 22 (`@yao-pkg/pkg`, GZip). Se abre con doble clic en una ventana de app (Edge/Chrome `--app`), instancia única, cierre limpio con «Salir de LifeOS», log en `data/lifeos.log`.
+- [x] **`LifeOS.exe`**: ejecutable único de Windows (66,7 MB, sin necesidad de Node) con servidor Fastify + Prisma + web compilada + runtime Node 22 (`@yao-pkg/pkg`, GZip). Se abre con doble clic en una ventana de app (Edge/Chrome `--app`), instancia única, cierre limpio con «Salir de LifeOS» o al cerrar la ventana (unos 3 minutos después), copia automática al arrancar, log en `data/lifeos.log`.
 - [x] **Primer arranque autónomo**: crea `data/lifeos.db` con `init.sql` generado por Prisma, extrae el motor a `data/runtime/` y aplica valores por defecto.
 - [x] **Icono y metadatos del ejecutable**: icono LifeOS en 7 tamaños (16–256 px), nombre de producto, versión 1.0.0.0 y subsistema ventana (sin consola) con `resedit`.
 - [x] **Logos**: icono de marca generado y procesado con sharp (`assets/brand/icon-source.jpg` → `npm run brand`): favicon.ico, favicon-32, apple-touch, iconos 192/512/maskable, `manifest.webmanifest` y logo en barra lateral y onboarding.
@@ -61,8 +72,8 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 | Comprobación | Resultado |
 | --- | --- |
 | `npm run typecheck` (shared, api, web) | Correcto (0 errores) |
-| `npm run test` (shared + api) | 71/71 y 24/24 pruebas correctas |
-| `npm run build` (web + API) | Correcto (Vite genera `apps/web/dist`; bundle ~2,77 MB / 824 KB gzip) |
+| `npm run test` (shared + api) | 71/71 y 26/26 pruebas correctas |
+| `npm run build` (web + API) | Correcto (Vite genera `apps/web/dist`; entrada ~325 KB / 99 KB gzip y páginas bajo demanda) |
 | `npm run setup` | Correcto e idempotente |
 | Seed demo + `npm run demo` (migraciones, seed, arranque 8788) | Correcto |
 | API real en 8787: health, meta, dashboard, `/` y ruta SPA | Correcto |
@@ -82,17 +93,17 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 - Datos SQLite sin cifrar en reposo.
 - Las notificaciones del navegador requieren permiso y solo funcionan con LifeOS abierto; no hay avisos con la app cerrada ni correo.
 - Inversiones: sin cotizaciones automáticas; la valoración es manual y las divisas distintas no se convierten.
-- El bundle web no está dividido en trozos (tamaño grande, aceptable en local).
+- El grupo de gráficos (ECharts + Recharts) es grande (~1,6 MB) porque ambos se usan juntos; solo se descarga cuando una página muestra gráficos.
 - Los hábitos «veces por semana» no aparecen en el mapa de calor diario (no tienen día asignado).
 - El idioma de la interfaz es español; el formato regional admite es-ES, en-US y en-GB.
 - Sin integraciones con bancos, wearables ni calendarios externos; sin IA/chatbots (por requisito).
 - El ejecutable es solo para Windows x64 y no está firmado con certificado de pago (puede mostrar aviso SmartScreen si se copia a otro PC).
-- En la app de escritorio, cerrar la ventana no detiene el servidor: hay que usar «Salir de LifeOS» (o el Administrador de tareas).
+- En la app de escritorio, al cerrar la ventana el servidor tarda hasta ~3,5 minutos en apagarse solo (margen para no cortar la sesión por pausas del navegador). «Salir de LifeOS» lo apaga al instante.
 - `LifeOS.exe` guarda el motor de Prisma extraído en `data/runtime/` y el registro en `data/lifeos.log`; no son datos de usuario y se pueden borrar con la app cerrada.
 
 ## Posibles pasos futuros
 
-- División del bundle por rutas y modo claro/oscuro adicional.
+- Cifrado de la base y de las copias, y modo claro adicional.
 - Autenticación local si se quisiera acceso desde otros dispositivos de la red.
 - Recordatorios con la app cerrada mediante tarea programada del sistema.
 - Adjuntos o exportaciones PDF de informes.

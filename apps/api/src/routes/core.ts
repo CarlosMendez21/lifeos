@@ -5,6 +5,7 @@ import { registerCrud } from '../lib/crud';
 import { emptyToNull, HttpError, parseWith } from '../lib/errors';
 import { buildDashboard } from '../services/dashboard';
 import { IS_DEMO, IS_PACKAGED } from '../env';
+import { touchPresence } from '../presence';
 
 function validTimeZone(tz: string): boolean {
   try {
@@ -38,6 +39,12 @@ export async function registerCoreRoutes(app: FastifyInstance, prisma: PrismaCli
     if (!IS_PACKAGED) throw new HttpError(400, 'Cerrar LifeOS solo está disponible en la aplicación de escritorio.');
     setTimeout(() => process.exit(0), 300);
     return { ok: true };
+  });
+
+  // Señal de vida de la ventana de la app de escritorio.
+  app.post('/api/presence', async () => {
+    if (IS_PACKAGED) touchPresence();
+    return { ok: true, tracked: IS_PACKAGED };
   });
 
   app.get('/api/profile', async () => prisma.userProfile.findUnique({ where: { id: 'default' } }));

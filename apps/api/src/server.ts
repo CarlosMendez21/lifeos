@@ -1,6 +1,9 @@
+import path from 'node:path';
 import { buildApp } from './app';
 import { createPrisma, ensureDefaults } from './db';
-import { DB_PATH, HOST, IS_DEMO, IS_PACKAGED, PORT } from './env';
+import { APP_DIR, DB_PATH, HOST, IS_DEMO, IS_PACKAGED, PORT } from './env';
+import { presenceIdleFor } from './presence';
+import { runAutoBackup } from './services/autoBackup';
 import { generateNotifications } from './services/notifications';
 import { ensureSchema } from './schema';
 import { logError, logInfo, openAppWindow } from './desktop';
@@ -12,6 +15,16 @@ async function main(): Promise<void> {
   await prisma.$connect();
   await ensureSchema(prisma);
   await ensureDefaults(prisma);
+
+  // Copia de seguridad automática al arrancar la app de escritorio (como máximo una cada 20 horas).
+  if (IS_PACKAGED && !IS_DEMO) {
+    try {
+      const dest = await runAutoBackup(prisma, DB_PATH, path.join(APP_DIR, 'backups'));
+      if (dest) logInfo(`Copia de seguridad automática creada: ${dest}`);
+    } catch (err) {
+      logError('[LifeOS] No se pudo crear la copia de seguridad automática:', err);
+    }
+  }
 
   const app = await buildApp(prisma, { logger: false });
 
@@ -27,10 +40,12 @@ async function main(): Promise<void> {
   timer.unref?.();
 
   let closing = false;
+  let presenceTimer: ReturnType<typeof setInterval> | null = null;
   const shutdown = async (): Promise<void> => {
     if (closing) return;
     closing = true;
     clearInterval(timer);
+    if (presenceTimer) clearInterval(presenceTimer);
     try {
       await app.close();
       await prisma.$disconnect();
@@ -43,6 +58,19 @@ async function main(): Promise<void> {
   process.on('SIGBREAK', shutdown);
   process.on('uncaughtException', (err) => logError('[LifeOS] Excepción no controlada:', err));
   process.on('unhandledRejection', (err) => logError('[LifeOS] Promesa rechazada sin controlar:', err));
+
+  // En la app de escritorio: si la ventana deja de dar señales de vida, se apaga el servidor.
+  const PRESENCE_TIMEOUT_MS = 3 * 60_000;
+  if (IS_PACKAGED) {
+    presenceTimer = setInterval(() => {
+      const idle = presenceIdleFor();
+      if (idle !== null && idle > PRESENCE_TIMEOUT_MS) {
+        logInfo('La ventana de LifeOS se cerró; apagando el servidor.');
+        void shutdown();
+      }
+    }, 30_000);
+    presenceTimer.unref?.();
+  }
 
   try {
     await app.listen({ host: HOST, port: PORT });
