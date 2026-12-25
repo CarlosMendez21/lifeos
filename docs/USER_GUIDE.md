@@ -77,9 +77,11 @@ Si es la primera vez que lo pruebas y no quieres llenar tus datos reales, usa `n
 ## Configuración
 
 - **Perfil**: nombre, email y bio opcionales, color de avatar.
-- **Apariencia y preferencias**: 4 temas (Océano, Índigo, Esmeralda, Atardecer), moneda (EUR por defecto), idioma/región, formato de fecha, inicio de semana, unidad de peso y longitud, zona horaria IANA y objetivos semanales de entrenamientos y estudio.
+- **Apariencia y preferencias**: 4 temas (Negro predeterminado, Índigo, Esmeralda y Atardecer), moneda (EUR por defecto), idioma/región, formato de fecha, inicio de semana, unidad de peso y longitud, zona horaria IANA y objetivos semanales de entrenamientos y estudio.
 - **Notificaciones**: interruptores por tipo, antelaciones y permiso del navegador.
 - **Datos y copias de seguridad**: descargar copia JSON, SQLite o CSV por entidad; restaurar un JSON (pide escribir `RESTAURAR`); información de dónde se guardan los datos.
+
+El fondo animado (ondas, luces y destellos) y los destellos de las tarjetas se desactivan solos si el sistema tiene activada la opción «reducir movimiento».
 
 ## Instalar como app del navegador (opcional)
 

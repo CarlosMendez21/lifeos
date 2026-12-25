@@ -2,6 +2,17 @@
 
 **Versión:** 1.0.0 · **Fecha:** 25 de diciembre de 2026 · **Ubicación:** `C:\LifeOS`
 
+## Rediseño visual (25 de diciembre de 2026)
+
+- **Tema Negro por defecto**: fondo casi negro con grafito y acento turquesa; se mantienen Índigo, Esmeralda y Atardecer.
+- **Fondo animado siempre en movimiento**: tres luces suaves que se desplazan, tres ondas que viajan sin parar (turquesa arriba y abajo, ámbar abajo) y 16 destellos que flotan. Es puro CSS (transformaciones) y no captura clics.
+- **Tarjetas de cristal oscuro**: superficie translúcida con desenfoque, brillo interior y un destello de luz que recorre el borde superior; las barras de progreso tienen un brillo en movimiento.
+- **Inicio**: saludo «Hola, Usuario.» en un panel de cristal con la fecha y las acciones, y tarjetas KPI reorganizadas para que el texto no se corte.
+- **Sin emoticonos ni elementos de plan de pago**: el icono de verificado de hábitos es un icono vectorial y no se añadió ninguna tarjeta de plan Pro ni etiqueta de plan gratuito.
+- **Accesibilidad**: con «reducir movimiento» activado en el sistema se desactivan las animaciones y los destellos.
+
+Comprobaciones: `npm run typecheck` (0 errores), `npm run test` (71/71 shared y 26/26 API), `npm run build` y `npm run exe` correctos. Revisión en Chromium local (1600×1000 y 390×844): Inicio, Salud, Estudios, Negocios, Hábitos, Calendario y Configuración cargan sin errores de consola ni desbordamiento horizontal; ondas y destellos se mueven (dos capturas separadas muestran el cambio de píxeles) y no hay emoticonos en el código de la interfaz.
+
 ## Mejoras aplicadas (25 de diciembre de 2026)
 
 - **Cierre solo al cerrar la ventana**: la interfaz avisa cada 20 s de que la ventana sigue abierta (`POST /api/presence`). Si pasan 3 minutos sin aviso (ventana cerrada), la app de escritorio apaga el servidor. «Salir de LifeOS» sigue cerrando al instante.
@@ -24,11 +35,11 @@ Correcciones aplicadas tras revisar el código:
 - **Notificaciones del navegador**: el primer lote se marca como visto aunque estén desactivadas; activarlas después no muestra avisos antiguos.
 - **Repositorio**: `.gitignore` ampliado para excluir bases de datos, copias, secretos y archivos del sistema.
 
-Comprobaciones: `npm run typecheck` (0 errores), `npm run test` (71/71 shared y 24/24 API) y `npm run build` correctos.
+Comprobaciones: `npm run typecheck` (0 errores), `npm run test` (71/71 shared y 26/26 API) y `npm run build` correctos.
 
 ## Resumen
 
-LifeOS está implementada y operativa como aplicación local: frontend React/TypeScript, API Fastify con Prisma/SQLite, paquete compartido con validaciones y fórmulas, scripts de instalación/arranque/copias/demo, lanzador de Windows y documentación. La interfaz sigue la guía visual aportada (tema oscuro premium, sidebar con ilustración, KPIs con anillos, evolución semanal, tracker de hábitos y rail de tareas/calendario/alertas/notas).
+LifeOS está implementada y operativa como aplicación local: frontend React/TypeScript, API Fastify con Prisma/SQLite, paquete compartido con validaciones y fórmulas, scripts de instalación/arranque/copias/demo, lanzador de Windows y documentación. La interfaz usa el tema Negro con fondo animado de ondas y destellos, tarjetas de cristal, KPIs con anillos, evolución semanal, tracker de hábitos y rail de tareas/calendario/alertas/notas.
 
 ## Implementado
 
@@ -57,11 +68,11 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 - [x] **Primer arranque autónomo**: crea `data/lifeos.db` con `init.sql` generado por Prisma, extrae el motor a `data/runtime/` y aplica valores por defecto.
 - [x] **Icono y metadatos del ejecutable**: icono LifeOS en 7 tamaños (16–256 px), nombre de producto, versión 1.0.0.0 y subsistema ventana (sin consola) con `resedit`.
 - [x] **Logos**: icono de marca generado y procesado con sharp (`assets/brand/icon-source.jpg` → `npm run brand`): favicon.ico, favicon-32, apple-touch, iconos 192/512/maskable, `manifest.webmanifest` y logo en barra lateral y onboarding.
-- [x] **Rediseño visual y movimiento**: fondo con halos suaves, saludo y títulos con degradado, tarjetas y botones con elevación y brillo al pasar, transiciones de página, entrada escalonada de widgets y tarjetas KPI, diálogos/menús animados, pestañas, barras y anillos animados, gráficos con animación de entrada y respeto por «reducir movimiento» del sistema.
+- [x] **Rediseño visual y movimiento**: fondo animado con ondas, luces y destellos en movimiento continuo, tarjetas de cristal oscuro con destello en el borde, barras de progreso con brillo, saludo de Inicio en panel de cristal, transiciones de página, entrada escalonada de widgets y tarjetas KPI, diálogos/menús animados, pestañas, barras y anillos animados, gráficos con animación de entrada y respeto por «reducir movimiento» del sistema.
 
 ### Calidad, datos y herramientas
 - [x] `packages/shared`: fechas, dinero en céntimos, finanzas, inversiones, hábitos, entrenamientos, analítica y esquemas Zod — **71 pruebas**.
-- [x] API: **24 pruebas** (hábitos, finanzas, notificaciones, CRUD y búsqueda, salud...).
+- [x] API: **26 pruebas** (hábitos, finanzas, notificaciones, CRUD y búsqueda, salud, restauración y copia automática...).
 - [x] Scripts: `setup`, `launch`, `backup`, `restore` (con negativa si la app está en marcha y copia previa `pre-restore`), `demo` (base separada, puerto 8788).
 - [x] Seed demo (`apps/api/prisma/seed.ts`): datos ficticios relativos a hoy, salvaguarda para no ejecutarse sobre una BD sin «demo» en el nombre.
 - [x] Lanzador `Iniciar-LifeOS.cmd` (instala si es la primera vez, arranca y abre el navegador).
@@ -73,7 +84,8 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 | --- | --- |
 | `npm run typecheck` (shared, api, web) | Correcto (0 errores) |
 | `npm run test` (shared + api) | 71/71 y 26/26 pruebas correctas |
-| `npm run build` (web + API) | Correcto (Vite genera `apps/web/dist`; entrada ~325 KB / 99 KB gzip y páginas bajo demanda) |
+| `npm run build` (web + API) | Correcto (Vite genera `apps/web/dist`; entrada ~326 KB / 99 KB gzip y páginas bajo demanda) |
+| Rediseño en Chromium local (1600×1000 y 390×844) | Inicio, Salud, Estudios, Negocios, Hábitos, Calendario y Configuración sin errores de consola ni desbordamiento horizontal; ondas (3), destellos (16) y animaciones activos; sin emoticonos en la interfaz |
 | `npm run setup` | Correcto e idempotente |
 | Seed demo + `npm run demo` (migraciones, seed, arranque 8788) | Correcto |
 | API real en 8787: health, meta, dashboard, `/` y ruta SPA | Correcto |

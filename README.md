@@ -59,18 +59,20 @@ Otros scripts: `npm run typecheck`, `npm run test`, `npm run backup`, `npm run r
 - **Calendario**: vista mes/semana/agenda con eventos propios y elementos de otros módulos (exámenes, tareas, proyectos…).
 - **Notificaciones**: centro local con avisos de exámenes, tareas, proyectos, eventos, hábitos y presupuestos; notificaciones del navegador opcionales.
 - **Búsqueda global**: resultados agrupados por categoría en todos los módulos.
-- **Configuración**: perfil, 4 temas, moneda, idioma, zona horaria, formatos, unidades, objetivos semanales, notificaciones y copias de seguridad (JSON, CSV, SQLite y restauración).
+- **Configuración**: perfil, 4 temas (Negro predeterminado, Índigo, Esmeralda y Atardecer), moneda, idioma, zona horaria, formatos, unidades, objetivos semanales, notificaciones y copias de seguridad (JSON, CSV, SQLite y restauración).
 
 ## Logos e identidad
 
 El icono de LifeOS (hoja con forma de L en degradado turquesa sobre azulejo oscuro) está integrado en: el ejecutable `LifeOS.exe` (7 tamaños, de 16 a 256 px), la ventana de la aplicación y la barra de tareas, el favicon del navegador, los iconos PWA (`manifest.webmanifest`), la barra lateral y el asistente inicial. La imagen fuente está en `assets/brand/icon-source.jpg` y los iconos generados en `apps/web/public/`.
+
+La interfaz usa por defecto el tema **Negro**: fondo animado con ondas y destellos, luces suaves en movimiento, tarjetas de cristal oscuro con un destello que recorre el borde superior y barras de progreso con brillo. Todas las animaciones respetan la opción «reducir movimiento» del sistema.
 
 ## Tecnologías
 
 - **Frontend** (`apps/web`): React 18 + TypeScript + Vite, Tailwind CSS, componentes estilo shadcn/ui (Radix UI), Lucide, React Router, TanStack Query, React Hook Form + Zod, Recharts, Apache ECharts, FullCalendar, Zustand.
 - **Backend** (`apps/api`): Node.js + TypeScript, Fastify 5, Prisma 6 + SQLite, Zod, tsx.
 - **Compartido** (`packages/shared`): esquemas Zod, fechas, dinero, hábitos, finanzas, entrenamientos y analítica con pruebas unitarias.
-- **Pruebas**: Vitest (71 pruebas en shared, 24 en API).
+- **Pruebas**: Vitest (71 pruebas en shared, 26 en API).
 - **Empaquetado de escritorio**: `@yao-pkg/pkg` (runtime Node 22), esbuild, resedit (icono, versión y subsistema de ventana), sharp (iconos).
 
 ## Dónde están tus datos
