@@ -94,6 +94,10 @@ export default {
           from: { opacity: '0', transform: 'translateX(16px)' },
           to: { opacity: '1', transform: 'translateX(0)' },
         },
+        'palette-in': {
+          from: { opacity: '0', transform: 'translate(-50%, -8px) scale(0.98)' },
+          to: { opacity: '1', transform: 'translate(-50%, 0) scale(1)' },
+        },
         float: {
           '0%, 100%': { transform: 'translate3d(0, 0, 0) scale(1)' },
           '50%': { transform: 'translate3d(26px, -20px, 0) scale(1.08)' },
@@ -127,6 +131,7 @@ export default {
         'pop-out': 'pop-out 0.12s ease-in forwards',
         'slide-in-left': 'slide-in-left 0.32s cubic-bezier(0.22, 1, 0.36, 1) both',
         'slide-in-right': 'slide-in-right 0.28s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'palette-in': 'palette-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both',
         float: 'float 22s ease-in-out infinite',
         aurora: 'aurora 9s ease-in-out infinite',
         shimmer: 'shimmer 1.6s infinite',

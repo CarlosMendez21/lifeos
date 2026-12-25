@@ -67,6 +67,7 @@ const TONE_COLOR: Record<SparkleDef['tone'], string> = {
 export function Backdrop({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn('backdrop-root', className)}>
+      <div className="backdrop-grid" />
       <div className="backdrop-glow backdrop-glow-a" />
       <div className="backdrop-glow backdrop-glow-b" />
       <div className="backdrop-glow backdrop-glow-c" />

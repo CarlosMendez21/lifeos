@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
 
@@ -17,6 +17,38 @@ export function THead({ children }: { children: React.ReactNode }) {
 
 export function TH({ className, ...props }: React.ThHTMLAttributes<HTMLTableCellElement>) {
   return <th className={cn('whitespace-nowrap px-3.5 py-2.5 font-medium', className)} {...props} />;
+}
+
+/** Cabecera de columna ordenable: muestra la dirección actual y alterna al pulsar. */
+export function SortTH({
+  label,
+  active,
+  dir,
+  onSort,
+  className,
+}: {
+  label: string;
+  active: boolean;
+  dir: 'asc' | 'desc';
+  onSort: () => void;
+  className?: string;
+}) {
+  const Icon = !active ? ArrowUpDown : dir === 'asc' ? ArrowUp : ArrowDown;
+  return (
+    <TH className={className} aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+      <button
+        type="button"
+        onClick={onSort}
+        className={cn(
+          'inline-flex items-center gap-1 rounded-sm font-medium uppercase tracking-wide transition-colors hover:text-fg',
+          active ? 'text-fg' : 'text-muted',
+        )}
+      >
+        {label}
+        <Icon className={cn('size-3', active ? 'text-primary' : 'opacity-50')} />
+      </button>
+    </TH>
+  );
 }
 
 export function TBody({ children }: { children: React.ReactNode }) {

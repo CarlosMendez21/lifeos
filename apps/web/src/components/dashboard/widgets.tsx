@@ -20,6 +20,7 @@ import { useApp } from '@/lib/app-context';
 import { cn, formatDateMedium, formatDateShort, formatISODate, hm, pctLabel, relativeDayLabel, weightLabel } from '@/lib/utils';
 import type { DashboardData } from '@/lib/types';
 import { AreaTrend, BarSeries, ChartCard, LineTrend } from '@/components/charts';
+import { CardMenu } from '@/components/ui/card';
 import { EmptyState, InfoHint, Progress, ProgressRing, Stat } from '@/components/ui/misc';
 import { Button } from '@/components/ui/button';
 import { HabitIcon } from '@/components/shared/HabitIcon';
@@ -204,10 +205,13 @@ export function HealthCard({ data }: { data: DashboardData }) {
       title="Salud y forma física"
       icon={HeartPulse}
       iconColor="#16B8A6"
-      action={
-        <Link to="/salud" className="rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-elevated">
-          Ver módulo
-        </Link>
+      menu={
+        <CardMenu
+          items={[
+            { label: 'Ver módulo', to: '/salud' },
+            { label: 'Personalizar dashboard', to: '/?customize=1' },
+          ]}
+        />
       }
       empty={false}
     >
@@ -265,7 +269,19 @@ export function HealthCard({ data }: { data: DashboardData }) {
 export function StudiesCard({ data }: { data: DashboardData }) {
   const s = data.kpis.studies;
   return (
-    <ChartCard title="Estudios y conocimientos" icon={GraduationCap} iconColor="#F2A65A" action={<Link to="/estudios" className="rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-elevated">Ver módulo</Link>}>
+    <ChartCard
+      title="Estudios y conocimientos"
+      icon={GraduationCap}
+      iconColor="#F2A65A"
+      menu={
+        <CardMenu
+          items={[
+            { label: 'Ver módulo', to: '/estudios' },
+            { label: 'Personalizar dashboard', to: '/?customize=1' },
+          ]}
+        />
+      }
+    >
       <div className="space-y-3">
         <div>
           <div className="mb-1.5 flex items-baseline justify-between gap-2">
@@ -327,7 +343,19 @@ export function BusinessCard({ data }: { data: DashboardData }) {
   const { currency, locale } = useApp();
   const b = data.kpis.business;
   return (
-    <ChartCard title="Negocios / Business" icon={Briefcase} iconColor="#38BDF8" action={<Link to="/negocios" className="rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-elevated">Ver módulo</Link>}>
+    <ChartCard
+      title="Negocios / Business"
+      icon={Briefcase}
+      iconColor="#38BDF8"
+      menu={
+        <CardMenu
+          items={[
+            { label: 'Ver módulo', to: '/negocios' },
+            { label: 'Personalizar dashboard', to: '/?customize=1' },
+          ]}
+        />
+      }
+    >
       <div className="grid grid-cols-2 gap-2">
         <Stat label="Ingresos (mes)" value={<span className="text-success">{formatCentsCompact(b.incomeMonthCents, currency, locale)}</span>} hint="registrados este mes" />
         <Stat label="Gastos (mes)" value={<span className="text-danger">{formatCentsCompact(b.expenseMonthCents, currency, locale)}</span>} hint={`Balance: ${formatCents(b.balanceMonthCents, currency, locale)}`} />
@@ -372,7 +400,21 @@ export function HabitsCard({ data }: { data: DashboardData }) {
   const tracker = data.habitsTracker.slice(0, 6);
   const today = data.today;
   return (
-    <ChartCard title="Hábitos" icon={CheckCircle2} iconColor="#34C98A" action={<Link to="/habitos/tracker" className="rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-elevated">Abrir tracker</Link>} empty={false}>
+    <ChartCard
+      title="Hábitos"
+      icon={CheckCircle2}
+      iconColor="#34C98A"
+      menu={
+        <CardMenu
+          items={[
+            { label: 'Abrir tracker', to: '/habitos/tracker' },
+            { label: 'Ver módulo', to: '/habitos' },
+            { label: 'Personalizar dashboard', to: '/?customize=1' },
+          ]}
+        />
+      }
+      empty={false}
+    >
       {tracker.length === 0 ? (
         <EmptyState compact icon={<CheckCircle2 />} title="Aún no tienes hábitos activos" description="Crea un hábito y empieza a construir tu racha." action={<Button asChild size="sm" variant="secondary"><Link to="/habitos?new=1">Crear hábito</Link></Button>} />
       ) : (

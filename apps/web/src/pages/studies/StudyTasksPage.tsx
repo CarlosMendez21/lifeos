@@ -10,7 +10,7 @@ import { EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui/mi
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select, Textarea } from '@/components/ui/form';
 import { ConfirmDialog, DialogContent } from '@/components/ui/dialog';
-import { TableWrap, THead, TBody, TR, TH, TD } from '@/components/ui/table';
+import { TableWrap, THead, TBody, TR, TH, TD, SortTH } from '@/components/ui/table';
 
 const STATUS_TONE: Record<string, string> = {
   pending: 'bg-elevated text-muted',
@@ -221,6 +221,21 @@ export default function StudyTasksPage() {
     [tasks, today],
   );
 
+  // Ordenación por columna (clic en la cabecera). Sin orden activo se respeta el orden de la API.
+  const [sort, setSort] = useState<{ key: 'title' | 'dueDate' | 'priority'; dir: 'asc' | 'desc' } | null>(null);
+  const toggleSort = (key: 'title' | 'dueDate' | 'priority') =>
+    setSort((s) => (s?.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' }));
+  const sorted = useMemo(() => {
+    if (!sort) return visible;
+    const factor = sort.dir === 'asc' ? 1 : -1;
+    const priorityRank: Record<string, number> = { high: 0, medium: 1, low: 2 };
+    return [...visible].sort((a, b) => {
+      if (sort.key === 'title') return a.title.localeCompare(b.title, 'es', { sensitivity: 'base' }) * factor;
+      if (sort.key === 'priority') return ((priorityRank[a.priority] ?? 9) - (priorityRank[b.priority] ?? 9)) * factor;
+      return (a.dueDate ?? '9999-12-31').localeCompare(b.dueDate ?? '9999-12-31') * factor;
+    });
+  }, [visible, sort]);
+
   const nextStatus = (t: any) => (t.status === 'pending' ? 'in_progress' : t.status === 'in_progress' ? 'done' : 'pending');
 
   return (
@@ -312,15 +327,15 @@ export default function StudyTasksPage() {
           <THead>
             <TR className="hover:bg-transparent">
               <TH>Estado</TH>
-              <TH>Tarea</TH>
+              <SortTH label="Tarea" active={sort?.key === 'title'} dir={sort?.dir ?? 'asc'} onSort={() => toggleSort('title')} />
               <TH>Asignatura / módulo</TH>
-              <TH>Vencimiento</TH>
-              <TH>Prioridad</TH>
+              <SortTH label="Vencimiento" active={sort?.key === 'dueDate'} dir={sort?.dir ?? 'asc'} onSort={() => toggleSort('dueDate')} />
+              <SortTH label="Prioridad" active={sort?.key === 'priority'} dir={sort?.dir ?? 'asc'} onSort={() => toggleSort('priority')} />
               <TH className="text-right">Acciones</TH>
             </TR>
           </THead>
           <TBody>
-            {visible.map((t) => {
+            {sorted.map((t) => {
               const overdue = t.status !== 'done' && t.dueDate && t.dueDate < today;
               return (
                 <TR key={t.id}>

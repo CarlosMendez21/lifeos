@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, MoreHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from './popover';
 
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('card-surface rounded-2xl border border-line/70 bg-card shadow-soft transition-[border-color,box-shadow] duration-300 ease-smooth', className)} {...props} />;
@@ -12,7 +13,64 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
 }
 
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn('text-[15px] font-semibold leading-tight text-fg', className)} {...props} />;
+  return <h3 className={cn('type-card-title', className)} {...props} />;
+}
+
+export interface CardMenuItem {
+  label: string;
+  icon?: React.ReactNode;
+  to?: string;
+  onClick?: () => void;
+  danger?: boolean;
+}
+
+/** Menú de opciones estándar para la cabecera de una tarjeta (botón «⋯»). */
+export function CardMenu({ items, label = 'Opciones de la tarjeta' }: { items: CardMenuItem[]; label?: string }) {
+  if (items.length === 0) return null;
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          title={label}
+          className="flex size-7 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-elevated hover:text-fg"
+        >
+          <MoreHorizontal className="size-4" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-56 p-1.5">
+        {items.map((item) => {
+          const cls = cn(
+            'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors hover:bg-elevated [&_svg]:size-3.5',
+            item.danger ? 'text-danger' : 'text-fg',
+          );
+          const content = (
+            <>
+              {item.icon && <span className="shrink-0 text-muted [&_svg]:size-3.5">{item.icon}</span>}
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            </>
+          );
+          if (item.to) {
+            return (
+              <PopoverClose asChild key={item.label}>
+                <Link to={item.to} className={cls}>
+                  {content}
+                </Link>
+              </PopoverClose>
+            );
+          }
+          return (
+            <PopoverClose asChild key={item.label}>
+              <button type="button" onClick={item.onClick} className={cls}>
+                {content}
+              </button>
+            </PopoverClose>
+          );
+        })}
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 export function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
@@ -56,7 +114,7 @@ export function SectionCard({ title, description, icon, iconColor = 'rgb(var(--c
             </span>
           )}
           <div className="min-w-0">
-            <h3 className="truncate text-[15px] font-semibold leading-tight text-fg">{title}</h3>
+            <h3 className="type-card-title truncate">{title}</h3>
             {description && <p className="mt-0.5 truncate text-xs text-muted">{description}</p>}
           </div>
         </div>

@@ -32,17 +32,20 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { PERIOD_OPTIONS } from '@lifeos/shared';
 import { formatDateLong, cn } from '@/lib/utils';
-import { useApi, useApiMutation, useDebounced, INVALIDATE } from '@/lib/hooks';
+import { useApi, useApiMutation, INVALIDATE } from '@/lib/hooks';
 import { api } from '@/lib/api';
 import { useApp } from '@/lib/app-context';
 import { useUiStore } from '@/stores/ui';
-import type { NotificationsResponse, SearchResponse } from '@/lib/types';
+import type { DashboardData, NotificationsResponse } from '@/lib/types';
 import { notificationMeta } from '@/lib/ui-maps';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/form';
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { formatDateTimeLocal } from '@/lib/utils';
 import { Backdrop } from './Backdrop';
+import { CommandPalette } from './CommandPalette';
 
 // ───────────────────────── Navegación ─────────────────────────
 
@@ -183,7 +186,9 @@ function LogoMark({ className }: { className?: string }) {
 function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNavigate?: () => void; onClose?: () => void }) {
   const { pathname } = useLocation();
   const { expandedGroups, toggleGroup, toggleSidebar } = useUiStore();
-  const { meta } = useApp();
+  const { meta, profile } = useApp();
+  const { data: notifData } = useApi<NotificationsResponse>('/api/notifications?limit=30', { refetchInterval: 60000 });
+  const unreadCount = notifData?.unreadCount ?? 0;
   const [quitBusy, setQuitBusy] = useState(false);
   const [closed, setClosed] = useState(false);
 
@@ -361,13 +366,27 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
                     )
                   }
                 >
-                  {({ isActive }) => (
-                    <>
-                      {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary shadow-[0_0_10px_rgb(var(--c-primary)/0.8)]" />}
-                      <Icon className={cn('size-[19px] shrink-0 transition-all duration-200 ease-spring', isActive ? 'scale-105 text-primary' : 'text-muted group-hover:scale-110 group-hover:text-fg')} />
-                      {!collapsed && <span className="truncate">{item.label}</span>}
-                    </>
-                  )}
+                  {({ isActive }) => {
+                    const badge = item.to === '/notificaciones' ? unreadCount : 0;
+                    return (
+                      <>
+                        {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary shadow-[0_0_10px_rgb(var(--c-primary)/0.8)]" />}
+                        <span className="relative shrink-0">
+                          <Icon className={cn('size-[19px] shrink-0 transition-all duration-200 ease-spring', isActive ? 'scale-105 text-primary' : 'text-muted group-hover:scale-110 group-hover:text-fg')} />
+                          {collapsed && badge > 0 && <span className="absolute -right-1 -top-1 size-2 animate-badge-pop rounded-full bg-danger shadow-[0_0_8px_rgb(var(--c-danger)/0.8)]" />}
+                        </span>
+                        {!collapsed && <span className="truncate">{item.label}</span>}
+                        {!collapsed && badge > 0 && (
+                          <span
+                            className="ml-auto flex min-w-[20px] animate-badge-pop items-center justify-center rounded-full bg-danger px-1.5 text-[10px] font-bold leading-5 text-white shadow-[0_0_10px_rgb(var(--c-danger)/0.55)]"
+                            aria-label={`${badge} sin leer`}
+                          >
+                            {badge > 99 ? '99+' : badge}
+                          </span>
+                        )}
+                      </>
+                    );
+                  }}
                 </NavLink>
               </li>
             );
@@ -379,20 +398,35 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
         <NavLink
           to="/configuracion"
           onClick={onNavigate}
-          title={collapsed ? 'Configuración' : undefined}
+          title={collapsed ? `${profile.name || 'Tu perfil'} · Configuración` : 'Perfil y configuración'}
           className={({ isActive }) =>
             cn(
-              'group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all duration-200 ease-smooth',
+              'group flex items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-all duration-200 ease-smooth',
               collapsed && 'justify-center px-2',
-              isActive ? 'border-primary/25 bg-primary/15 text-fg' : 'border-transparent text-muted hover:translate-x-0.5 hover:bg-elevated/70 hover:text-fg',
+              isActive ? 'border-primary/25 bg-primary/15 text-fg' : 'border-line/50 bg-elevated/30 text-fg hover:-translate-y-px hover:border-line hover:bg-elevated/70',
             )
           }
         >
-          {({ isActive }) => (
+          {() => (
             <>
-              {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary shadow-[0_0_10px_rgb(var(--c-primary)/0.8)]" />}
-              <Settings className={cn('size-[19px] shrink-0 transition-all duration-200 ease-spring', isActive ? 'scale-105 text-primary' : 'text-muted group-hover:rotate-45 group-hover:text-fg')} />
-              {!collapsed && <span>Configuración</span>}
+              <span
+                className="flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ring-1 ring-white/10 transition-transform duration-300 ease-spring group-hover:scale-105"
+                style={{
+                  backgroundColor: `color-mix(in srgb, ${profile.avatarColor || '#16B8A6'} 22%, transparent)`,
+                  color: profile.avatarColor || '#16B8A6',
+                }}
+              >
+                {profile.name ? profile.name.trim().slice(0, 1).toUpperCase() : 'L'}
+              </span>
+              {!collapsed && (
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span className="block truncate text-[13px] font-medium text-fg">{profile.name || 'Tu perfil'}</span>
+                  <span className="flex items-center gap-1 text-[11px] text-muted">
+                    <Settings className="size-3 transition-transform duration-300 group-hover:rotate-45" />
+                    Configuración
+                  </span>
+                </span>
+              )}
             </>
           )}
         </NavLink>
@@ -419,106 +453,6 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
             <h2 className="mt-4 text-xl font-semibold text-fg">LifeOS se ha cerrado</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">Ya puedes cerrar esta ventana del navegador. Todos tus datos están guardados en <code className="rounded bg-elevated px-1">data/lifeos.db</code>.</p>
           </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ───────────────────────── Búsqueda global ─────────────────────────
-
-function GlobalSearch() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [q, setQ] = useState('');
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const debounced = useDebounced(q.trim(), 220);
-  const { data, isFetching } = useApi<SearchResponse>(debounced.length >= 2 ? `/api/search?q=${encodeURIComponent(debounced)}` : null);
-
-  useEffect(() => {
-    setQ('');
-    setOpen(false);
-  }, [location.pathname, location.search]);
-
-  useEffect(() => {
-    const onDown = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
-  }, []);
-
-  const go = () => {
-    const term = q.trim();
-    if (term.length < 2) return;
-    setOpen(false);
-    navigate(`/buscar?q=${encodeURIComponent(term)}`);
-  };
-
-  const groups = useMemo(() => {
-    if (!data?.groups) return [];
-    const seen: string[] = [];
-    const out: { category: string; items: SearchResponse['groups'][number]['items'] }[] = [];
-    for (const g of data.groups) {
-      if (out.length >= 4) break;
-      out.push({ category: g.category, items: g.items.slice(0, 3) });
-      seen.push(g.category);
-    }
-    return out;
-  }, [data]);
-
-  return (
-    <div ref={containerRef} className="relative hidden w-full max-w-[420px] md:block">
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-      <input
-        value={q}
-        onChange={(e) => {
-          setQ(e.target.value);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') go();
-          if (e.key === 'Escape') setOpen(false);
-        }}
-        placeholder="Buscar en toda la app..."
-        aria-label="Búsqueda global"
-        className="h-10 w-full rounded-xl border border-line/80 bg-card/80 pl-9 pr-16 text-sm text-fg placeholder:text-muted/70 transition-colors focus-visible:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
-      />
-      <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-line bg-elevated px-1.5 py-0.5 text-[10px] text-muted lg:block">Enter</kbd>
-
-      {open && q.trim().length >= 2 && (
-        <div className="absolute left-0 right-0 top-12 z-50 max-h-[70vh] overflow-y-auto rounded-2xl border border-line bg-card p-2 shadow-pop animate-fade-in scrollbar-thin">
-          {isFetching && !data && <p className="px-3 py-4 text-center text-xs text-muted">Buscando…</p>}
-          {data && data.total === 0 && <p className="px-3 py-4 text-center text-xs text-muted">Sin resultados para «{data.query}».</p>}
-          {groups.map((g) => (
-            <div key={g.category} className="mb-1">
-              <p className="px-2.5 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted">{g.category}</p>
-              {g.items.map((item) => (
-                <button
-                  key={`${g.category}-${item.id}`}
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    navigate(item.link);
-                  }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors hover:bg-elevated"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm text-fg">{item.title}</span>
-                    {item.subtitle && <span className="block truncate text-[11px] text-muted">{item.subtitle}</span>}
-                  </span>
-                  <ChevronRight className="size-3.5 shrink-0 text-muted" />
-                </button>
-              ))}
-            </div>
-          ))}
-          {data && data.total > 0 && (
-            <button type="button" onClick={go} className="mt-1 w-full rounded-lg border border-line/60 px-3 py-2 text-center text-xs font-medium text-primary transition-colors hover:bg-elevated">
-              Ver todos los resultados ({data.total})
-            </button>
-          )}
         </div>
       )}
     </div>
@@ -677,6 +611,61 @@ const QUICK_LINKS: { to: string; label: string; icon: LucideIcon; color: string 
   { to: '/calendario?new=1', label: 'Evento en el calendario', icon: CalendarDays, color: '#A78BFA' },
 ];
 
+function SearchTrigger() {
+  const setCommandOpen = useUiStore((s) => s.setCommandOpen);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setCommandOpen(true)}
+        className="hidden h-10 w-full max-w-[400px] items-center gap-2 rounded-xl border border-line/80 bg-card/80 px-3 text-left text-sm text-muted transition-colors hover:border-primary/40 hover:text-fg focus-visible:outline-none md:flex"
+        aria-label="Abrir buscador global (Ctrl+K)"
+      >
+        <Search className="size-4 shrink-0" />
+        <span className="min-w-0 flex-1 truncate">Buscar en LifeOS…</span>
+        <kbd className="shrink-0 rounded-md border border-line bg-elevated px-1.5 py-0.5 text-[10px] text-muted">Ctrl K</kbd>
+      </button>
+      <button
+        type="button"
+        onClick={() => setCommandOpen(true)}
+        className="flex size-9 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-elevated hover:text-fg md:hidden"
+        aria-label="Buscar"
+      >
+        <Search className="size-[19px]" />
+      </button>
+    </>
+  );
+}
+
+/** Selector de período del dashboard, integrado en la barra superior cuando estás en Inicio. */
+function PeriodSelector() {
+  const { pathname } = useLocation();
+  const onDashboard = pathname === '/';
+  const { data } = useApi<DashboardData>(onDashboard ? '/api/dashboard' : null);
+  const update = useApiMutation((payload: Record<string, unknown>) => api.put('/api/dashboard/layout', payload), {
+    invalidate: ['/api/dashboard'],
+  });
+  if (!onDashboard) return null;
+  return (
+    <div className="hidden shrink-0 md:block">
+      <Select
+        value={data?.period ?? 'week'}
+        onChange={(e) => update.mutate({ period: e.target.value }, { onSuccess: () => toast.success('Período actualizado') })}
+        className="h-9 w-[132px] text-xs"
+        aria-label="Período del dashboard"
+        title="Período del dashboard"
+        disabled={update.isPending || !data}
+      >
+        {PERIOD_OPTIONS.map((p) => (
+          <option key={p.value} value={p.value}>
+            {p.label}
+          </option>
+        ))}
+      </Select>
+    </div>
+  );
+}
+
 function Topbar() {
   const meta = usePageMeta();
   const { profile, today, demo, settings } = useApp();
@@ -711,11 +700,8 @@ function Topbar() {
         </nav>
       </div>
 
-      <GlobalSearch />
-
-      <Link to="/buscar" className="flex size-9 items-center justify-center rounded-xl text-muted hover:bg-elevated hover:text-fg md:hidden" aria-label="Buscar">
-        <Search className="size-[19px]" />
-      </Link>
+      <SearchTrigger />
+      <PeriodSelector />
 
       <span className="hidden whitespace-nowrap text-xs text-muted 2xl:block">{formatDateLong(today)}</span>
 
@@ -817,6 +803,7 @@ export function Shell() {
           </span>
         </footer>
       </div>
+      <CommandPalette />
     </div>
   );
 }

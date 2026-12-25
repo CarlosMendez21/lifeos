@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Plus, SlidersHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 import { DASHBOARD_WIDGETS, PERIOD_OPTIONS } from '@lifeos/shared';
@@ -62,6 +62,16 @@ export default function Dashboard() {
   const { profile, today, weekStartsOn, demo } = useApp();
   const { data, isLoading, isError, error, refetch } = useApi<DashboardData>('/api/dashboard');
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // El menú de opciones de las tarjetas enlaza a /?customize=1 para abrir la personalización.
+  useEffect(() => {
+    if (searchParams.get('customize') !== '1') return;
+    setCustomizeOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete('customize');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const updateLayout = useApiMutation((payload: Record<string, unknown>) => api.put('/api/dashboard/layout', payload), {
     invalidate: ['/api/dashboard'],
@@ -162,13 +172,15 @@ export default function Dashboard() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-          <Select value={data.period} onChange={(e) => changePeriod(e.target.value)} className="w-[150px]" aria-label="Período del dashboard" disabled={updateLayout.isPending}>
-            {PERIOD_OPTIONS.map((p) => (
-              <option key={p.value} value={p.value}>
-                {p.label}
-              </option>
-            ))}
-          </Select>
+          <div className="md:hidden">
+            <Select value={data.period} onChange={(e) => changePeriod(e.target.value)} className="w-[150px]" aria-label="Período del dashboard" disabled={updateLayout.isPending}>
+              {PERIOD_OPTIONS.map((p) => (
+                <option key={p.value} value={p.value}>
+                  {p.label}
+                </option>
+              ))}
+            </Select>
+          </div>
           <Button variant="secondary" onClick={() => setCustomizeOpen(true)}>
             <SlidersHorizontal /> Personalizar
           </Button>

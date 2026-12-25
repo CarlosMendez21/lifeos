@@ -2,6 +2,20 @@
 
 **Versión:** 1.0.0 · **Fecha:** 25 de diciembre de 2026 · **Ubicación:** `C:\LifeOS`
 
+## Lista de producto: acabado profesional (25 de diciembre de 2026)
+
+Revisión de la app contra la lista de «producto terminado» y añadido lo que faltaba (sin planes Pro ni emoticonos):
+
+- **Buscador global tipo comando**: se abre con `Ctrl+K` (o `Cmd+K`) o desde la barra superior; agrupa resultados por módulo, navega con flechas, abre con `Enter`, cierra con `Esc` y muestra enlaces rápidos cuando no hay texto.
+- **Barra lateral**: contador de notificaciones sin leer en «Notificaciones» (punto en modo contraído) y bloque de perfil local abajo con nombre y acceso a Configuración.
+- **Barra superior**: selector de período del dashboard integrado cuando estás en Inicio (en móvil sigue en la cabecera de Inicio), además de búsqueda, «Nuevo registro», notificaciones y perfil.
+- **Tarjetas KPI**: minigráficos de tendencia (sparklines) por área y comparativas con flecha y porcentaje frente a la semana o el mes anterior; en pantallas medianas pasan a 2×2 para no cortar texto.
+- **Cabeceras de tarjeta**: menú de opciones estándar («Ver módulo», «Personalizar dashboard») en las tarjetas del dashboard; `ChartCard` acepta la propiedad `menu`.
+- **Densidad**: nueva opción «Cómoda / Compacta» en Configuración › Apariencia, con efecto inmediato y guardada en el dispositivo.
+- **Tablas**: cabecera ordenable (`SortTH`) con indicador de dirección; aplicada en Tareas de estudio (título, vencimiento y prioridad).
+- **Sistema visual**: clases tipográficas únicas (`type-page-title`, `type-card-title`, `type-kpi`, `type-label`, `type-caption`), foco visible coherente para teclado y rejilla suave sobre el fondo oscuro.
+- **`LifeOS.exe` regenerado** con todos los cambios.
+
 ## Rediseño visual (25 de diciembre de 2026)
 
 - **Tema Negro por defecto**: fondo casi negro con grafito y acento turquesa; se mantienen Índigo, Esmeralda y Atardecer.
@@ -96,6 +110,7 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 | Prueba aislada de `LifeOS.exe` (datos temporales, puerto 8790) | **18/18** correctas: arranque en 1,1 s, creación de BD y motor, `packaged:true`, web y assets del snapshot, API CRUD/export, `/api/shutdown`, persistencia tras segundo arranque |
 | Instancia única y datos reales con `LifeOS.exe` | Segunda instancia detecta la primera y sale con código 0; sobre `data/lifeos.db` real en 8787 responde con onboarding pendiente intacto |
 | Rediseño visual (Chromium local, 1480×940) | Correcto: animación `page-in` (0,45 s) al cambiar de ruta, `pop-in` en menús, CSS de diálogos y `prefers-reduced-motion` presentes; sin errores de consola; `npm run build -w @lifeos/web` y `npm run exe` correctos |
+| Lista de producto (Chromium local, 1480×940 y 390×844, exe con demo en 8795) | Correcto: buscador comando (Ctrl+K, resultados agrupados, flechas y Enter), contador y perfil en sidebar, selector de período en topbar, 4 sparklines y comparativas KPI, 4 menús de tarjeta, densidad compacta/cómoda persistente, rejilla de fondo, foco visible; sin errores de consola; móvil sin desbordamiento horizontal |
 
 **No verificado:** no se ha hecho una prueba manual clic a clic de todos los formularios y flujos de edición en todos los tamaños de pantalla, ni prueba en otros navegadores/sistemas distintos de Windows. El lanzador `.cmd` no se ha ejecutado con doble clic (sí sus comandos equivalentes). La ventana de app del `.exe` se ha validado por código y detección del navegador, pero no se ha comprobado visualmente su apertura en el escritorio; el botón «Salir de LifeOS» se ha probado por su endpoint `/api/shutdown`, no con clic en la interfaz.
 

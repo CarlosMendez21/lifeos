@@ -166,6 +166,29 @@
   }
 }
 
+/* ───────── Jerarquía tipográfica única ───────── */
+.type-page-title {
+  @apply text-[22px] font-semibold tracking-tight text-fg sm:text-[27px];
+}
+.type-card-title {
+  @apply text-[15px] font-semibold leading-tight text-fg;
+}
+.type-kpi {
+  @apply font-semibold tabular-nums tracking-tight text-fg;
+}
+.type-label {
+  @apply text-[11px] font-semibold uppercase tracking-wider text-muted;
+}
+.type-caption {
+  @apply text-xs text-muted;
+}
+
+/* Foco visible y coherente al navegar con teclado (los campos usan su propio anillo) */
+:where(a, button, summary, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid rgb(var(--c-primary) / 0.7);
+  outline-offset: 2px;
+}
+
 /* ───────── Superficie de tarjeta (cristal oscuro) ───────── */
 .card-surface {
   position: relative;
@@ -192,6 +215,16 @@
 }
 
 /* ───────── Fondo animado: luces, ondas y destellos ───────── */
+.backdrop-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, black 20%, transparent 78%);
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, black 20%, transparent 78%);
+}
 .backdrop-root {
   position: fixed;
   inset: 0;
@@ -585,6 +618,42 @@
 }
 .recharts-surface:focus {
   outline: none;
+}
+
+/* ───────── Densidad compacta: más información en pantalla ───────── */
+html[data-density='compact'] main {
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+html[data-density='compact'] .card-surface .px-5 {
+  padding-left: 0.9rem;
+  padding-right: 0.9rem;
+}
+html[data-density='compact'] .card-surface .px-4 {
+  padding-left: 0.8rem;
+  padding-right: 0.8rem;
+}
+html[data-density='compact'] .card-surface .py-5 {
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+html[data-density='compact'] .card-surface .py-4 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+html[data-density='compact'] .card-surface .pt-5 {
+  padding-top: 0.9rem;
+}
+html[data-density='compact'] .card-surface .pb-5 {
+  padding-bottom: 0.9rem;
+}
+html[data-density='compact'] .card-surface .gap-4 {
+  gap: 0.75rem;
+}
+html[data-density='compact'] .card-surface table td,
+html[data-density='compact'] .card-surface table th {
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
 }
 
 /* ───────── Accesibilidad: menos movimiento ───────── */

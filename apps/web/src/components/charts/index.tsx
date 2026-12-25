@@ -60,6 +60,55 @@ export interface SeriesDef {
   color: string;
 }
 
+/** Minigráfico de línea (sparkline) para tarjetas KPI. SVG puro, sin ejes ni interacción. */
+export function Sparkline({
+  values,
+  color = 'rgb(var(--c-primary))',
+  height = 28,
+  width = 92,
+  className,
+  ariaLabel,
+}: {
+  values: number[];
+  color?: string;
+  height?: number;
+  width?: number;
+  className?: string;
+  ariaLabel?: string;
+}) {
+  const id = React.useId().replace(/:/g, '');
+  const clean = values.filter((v) => typeof v === 'number' && Number.isFinite(v));
+  if (clean.length < 2) return null;
+  const pad = 3;
+  const min = Math.min(...clean);
+  const max = Math.max(...clean);
+  const span = max - min || 1;
+  const pts = clean.map((v, i) => [pad + (i / (clean.length - 1)) * (width - pad * 2), pad + (1 - (v - min) / span) * (height - pad * 2)] as const);
+  const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  const area = `${line} L${pts[pts.length - 1][0].toFixed(1)} ${height} L${pts[0][0].toFixed(1)} ${height} Z`;
+  const last = pts[pts.length - 1];
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      style={{ width, height }}
+      className={cn('shrink-0 overflow-visible', className)}
+      role={ariaLabel ? 'img' : undefined}
+      aria-label={ariaLabel}
+      aria-hidden={ariaLabel ? undefined : true}
+    >
+      <defs>
+        <linearGradient id={`spark-${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity={0.32} />
+          <stop offset="100%" stopColor={color} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <path d={area} fill={`url(#spark-${id})`} />
+      <path d={line} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={last[0]} cy={last[1]} r={2.2} fill={color} />
+    </svg>
+  );
+}
+
 interface SeriesChartProps {
   data: any[];
   xKey: string;
@@ -299,6 +348,7 @@ export function ChartCard({
   icon: Icon,
   iconColor = 'rgb(var(--c-primary))',
   action,
+  menu,
   loading,
   empty,
   emptyText = 'Sin datos en este período',
@@ -314,6 +364,7 @@ export function ChartCard({
   icon?: LucideIcon;
   iconColor?: string;
   action?: React.ReactNode;
+  menu?: React.ReactNode;
   loading?: boolean;
   empty?: boolean;
   emptyText?: string;
@@ -327,7 +378,7 @@ export function ChartCard({
   return (
     <Card className={cn('group/sec flex flex-col overflow-hidden hover:border-line hover:shadow-lift', className)}>
       <div className="flex flex-wrap items-start justify-between gap-2 px-5 pb-1 pt-4">
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-[180px] flex-1 items-center gap-2.5">
           {Icon && (
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ring-white/[0.06] transition-transform duration-300 ease-spring group-hover/sec:scale-105" style={{ backgroundColor: `color-mix(in srgb, ${iconColor} 16%, transparent)`, color: iconColor }}>
               <Icon className="size-[18px]" />
@@ -340,7 +391,12 @@ export function ChartCard({
             {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}
           </div>
         </div>
-        {action && <div className="flex flex-wrap items-center gap-1.5">{action}</div>}
+        {(action || menu) && (
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+            {action}
+            {menu}
+          </div>
+        )}
       </div>
       <div className={cn('flex-1 px-3 pb-4 pt-2 sm:px-4', heightClass)}>
         {loading ? (

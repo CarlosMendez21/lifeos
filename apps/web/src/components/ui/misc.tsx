@@ -180,7 +180,7 @@ export function PageHeader({ title, description, actions, icon, className }: { t
           </span>
         )}
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight text-fg sm:text-[27px]">{title}</h1>
+          <h1 className="type-page-title">{title}</h1>
           {description && <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p>}
         </div>
       </div>
@@ -192,11 +192,11 @@ export function PageHeader({ title, description, actions, icon, className }: { t
 export function Stat({ label, value, hint, icon, color, className }: { label: string; value: React.ReactNode; hint?: React.ReactNode; icon?: React.ReactNode; color?: string; className?: string }) {
   return (
     <div className={cn('rounded-xl border border-line/60 bg-elevated/40 px-3.5 py-3 transition-all duration-200 ease-smooth hover:border-primary/25 hover:bg-elevated/70', className)}>
-      <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted">
+      <div className="type-label flex items-center gap-1.5">
         {icon && <span className="[&_svg]:size-3.5" style={color ? { color } : undefined}>{icon}</span>}
         {label}
       </div>
-      <div className="mt-1 text-lg font-semibold tabular-nums text-fg">{value}</div>
+      <div className="type-kpi mt-1 text-lg">{value}</div>
       {hint && <div className="mt-0.5 text-xs text-muted">{hint}</div>}
     </div>
   );

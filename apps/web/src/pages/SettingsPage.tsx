@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Bell, BellRing, Check, Database, Download, FileJson, FileSpreadsheet, HardDriveDownload, Info, Palette, RotateCcw, Save, ShieldCheck, Upload, User } from 'lucide-react';
+import { Bell, BellRing, Check, Database, Download, FileJson, FileSpreadsheet, HardDriveDownload, Info, LayoutGrid, Palette, RotateCcw, Save, ShieldCheck, Upload, User } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   CHART_COLORS,
@@ -16,6 +16,7 @@ import { api } from '@/lib/api';
 import { INVALIDATE, useApiMutation } from '@/lib/hooks';
 import { useApp } from '@/lib/app-context';
 import { cn, numOrNull } from '@/lib/utils';
+import { useUiStore } from '@/stores/ui';
 import { ErrorState, PageHeader, Stat } from '@/components/ui/misc';
 import { Button } from '@/components/ui/button';
 import { ColorPicker, Field, Input, Select, Switch, Textarea } from '@/components/ui/form';
@@ -176,6 +177,8 @@ function ProfileSection() {
 
 function PreferencesSection() {
   const { settings } = useApp();
+  const density = useUiStore((s) => s.density);
+  const setDensity = useUiStore((s) => s.setDensity);
   const [theme, setTheme] = useState(settings.theme || 'teal');
   const [currency, setCurrency] = useState(settings.currency || 'EUR');
   const [locale, setLocale] = useState(settings.locale || 'es-ES');
@@ -254,6 +257,36 @@ function PreferencesSection() {
             );
           })}
         </div>
+      </Card>
+
+      <Card title="Densidad de la interfaz" description="Compacta muestra más información en pantalla; cómoda añade aire entre tarjetas y filas. Se aplica al instante." icon={<LayoutGrid />}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {([
+            { value: 'comfortable', label: 'Cómoda', desc: 'Más espacio entre tarjetas y filas.' },
+            { value: 'compact', label: 'Compacta', desc: 'Más contenido visible de un vistazo.' },
+          ] as const).map((d) => {
+            const active = density === d.value;
+            return (
+              <button
+                key={d.value}
+                type="button"
+                onClick={() => setDensity(d.value)}
+                aria-pressed={active}
+                className={cn(
+                  'flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all',
+                  active ? 'border-primary/50 bg-primary/[0.07] shadow-soft' : 'border-line/70 bg-elevated/30 hover:border-line',
+                )}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-fg">{d.label}</span>
+                  <span className="block text-[11px] text-muted">{d.desc}</span>
+                </span>
+                {active && <Check className="size-4 shrink-0 text-primary" />}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-[11px] text-muted">El color de acento se elige arriba con el tema. La densidad se recuerda en este dispositivo.</p>
       </Card>
 
       <div className="grid grid-cols-12 gap-4">

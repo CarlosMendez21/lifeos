@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'r
 import { todayISO } from '@lifeos/shared';
 import type { AppSettings, Meta, UserProfile } from './types';
 import { api } from './api';
+import { useUiStore } from '@/stores/ui';
 
 export interface AppContextValue {
   settings: AppSettings;
@@ -22,6 +23,11 @@ export function AppProvider({ settings, profile, meta, children }: { settings: A
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  const density = useUiStore((s) => s.density);
+  useEffect(() => {
+    document.documentElement.dataset.density = density;
+  }, [density]);
 
   // App de escritorio: avisa de que la ventana sigue abierta. Si deja de avisar, el servidor se apaga.
   useEffect(() => {
