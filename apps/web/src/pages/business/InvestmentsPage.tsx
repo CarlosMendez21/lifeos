@@ -14,7 +14,7 @@ import {
   parseAmountToCents,
 } from '@lifeos/shared';
 import { api } from '@/lib/api';
-import { INVALIDATE, useApi, useApiMutation, buildQuery } from '@/lib/hooks';
+import { INVALIDATE, useApi, useApiMutation, buildQuery, useNewParam } from '@/lib/hooks';
 import { useApp } from '@/lib/app-context';
 import { cn, formatISODate, numOrNull } from '@/lib/utils';
 import { EmptyState, ErrorState, PageHeader, Skeleton, Stat } from '@/components/ui/misc';
@@ -333,6 +333,7 @@ function ValuationDialog({ open, onOpenChange, valuation, assets, today, default
 
 export default function InvestmentsPage() {
   const { today, currency, locale } = useApp();
+  const [newParam, clearNew] = useNewParam();
   const [tab, setTab] = useState<'portfolio' | 'operations' | 'valuations'>('portfolio');
   const [assetFilter, setAssetFilter] = useState('');
   const [assetOpen, setAssetOpen] = useState(false);
@@ -344,6 +345,14 @@ export default function InvestmentsPage() {
   const [valOpen, setValOpen] = useState(false);
   const [valEditing, setValEditing] = useState<any | null>(null);
   const [valDelete, setValDelete] = useState<any | null>(null);
+
+  useEffect(() => {
+    if (newParam) {
+      setOpEditing(null);
+      setOpOpen(true);
+      clearNew();
+    }
+  }, [newParam, clearNew]);
 
   const portfolioQ = useApi<any>('/api/investments/portfolio');
   const opsQ = useApi<any>(`/api/investment-transactions${buildQuery({ limit: 300, assetId: assetFilter || undefined })}`);

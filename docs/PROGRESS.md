@@ -86,7 +86,7 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 
 ### Calidad, datos y herramientas
 - [x] `packages/shared`: fechas, dinero en céntimos, finanzas, inversiones, hábitos, entrenamientos, analítica y esquemas Zod — **71 pruebas**.
-- [x] API: **26 pruebas** (hábitos, finanzas, notificaciones, CRUD y búsqueda, salud, restauración y copia automática...).
+- [x] API: **27 pruebas** (hábitos, finanzas, notificaciones, CRUD y búsqueda, salud, restauración y copia automática...).
 - [x] Scripts: `setup`, `launch`, `backup`, `restore` (con negativa si la app está en marcha y copia previa `pre-restore`), `demo` (base separada, puerto 8788).
 - [x] Seed demo (`apps/api/prisma/seed.ts`): datos ficticios relativos a hoy, salvaguarda para no ejecutarse sobre una BD sin «demo» en el nombre.
 - [x] Lanzador `Iniciar-LifeOS.cmd` (instala si es la primera vez, arranca y abre el navegador).
@@ -97,7 +97,7 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 | Comprobación | Resultado |
 | --- | --- |
 | `npm run typecheck` (shared, api, web) | Correcto (0 errores) |
-| `npm run test` (shared + api) | 71/71 y 26/26 pruebas correctas |
+| `npm run test` (shared + api) | 71/71 y 27/27 pruebas correctas |
 | `npm run build` (web + API) | Correcto (Vite genera `apps/web/dist`; entrada ~326 KB / 99 KB gzip y páginas bajo demanda) |
 | Rediseño en Chromium local (1600×1000 y 390×844) | Inicio, Salud, Estudios, Negocios, Hábitos, Calendario y Configuración sin errores de consola ni desbordamiento horizontal; ondas (3), destellos (16) y animaciones activos; sin emoticonos en la interfaz |
 | `npm run setup` | Correcto e idempotente |
@@ -110,6 +110,7 @@ LifeOS está implementada y operativa como aplicación local: frontend React/Typ
 | Prueba aislada de `LifeOS.exe` (datos temporales, puerto 8790) | **18/18** correctas: arranque en 1,1 s, creación de BD y motor, `packaged:true`, web y assets del snapshot, API CRUD/export, `/api/shutdown`, persistencia tras segundo arranque |
 | Instancia única y datos reales con `LifeOS.exe` | Segunda instancia detecta la primera y sale con código 0; sobre `data/lifeos.db` real en 8787 responde con onboarding pendiente intacto |
 | Rediseño visual (Chromium local, 1480×940) | Correcto: animación `page-in` (0,45 s) al cambiar de ruta, `pop-in` en menús, CSS de diálogos y `prefers-reduced-motion` presentes; sin errores de consola; `npm run build -w @lifeos/web` y `npm run exe` correctos |
+| Revisión de todas las ventanas y formularios (exe con demo temporal en 8795, 1480×940) | Correcto: alta/edición/borrado de ejercicios (biblioteca y editor de entrenamiento), alimentos y comidas, medidas corporales, check-in, cursos, asignaturas, módulos, temas, tareas, exámenes, calificaciones, sesiones de estudio, proyectos y tareas de proyecto, presupuestos, movimientos, categorías financieras, activos, operaciones y valoraciones de inversión, hábitos (con recordatorio), eventos de calendario, notificaciones, notas rápidas, personalización del dashboard, perfil, apariencia, notificaciones, exportaciones JSON/CSV/SQLite, búsqueda, tracker, onboarding y enlaces de «Nuevo registro». Incidencias corregidas y reverificadas: mensajes específicos al duplicar o borrar un ejercicio en uso, error de nombre duplicado junto al campo, selección automática del ejercicio creado, descripción accesible en ConfirmDialog, asociación etiqueta–campo y enlace «Operación de inversión» (?new=1) |
 | Lista de producto (Chromium local, 1480×940 y 390×844, exe con demo en 8795) | Correcto: buscador comando (Ctrl+K, resultados agrupados, flechas y Enter), contador y perfil en sidebar, selector de período en topbar, 4 sparklines y comparativas KPI, 4 menús de tarjeta, densidad compacta/cómoda persistente, rejilla de fondo, foco visible; sin errores de consola; móvil sin desbordamiento horizontal |
 
 **No verificado:** no se ha hecho una prueba manual clic a clic de todos los formularios y flujos de edición en todos los tamaños de pantalla, ni prueba en otros navegadores/sistemas distintos de Windows. El lanzador `.cmd` no se ha ejecutado con doble clic (sí sus comandos equivalentes). La ventana de app del `.exe` se ha validado por código y detección del navegador, pero no se ha comprobado visualmente su apertura en el escritorio; el botón «Salir de LifeOS» se ha probado por su endpoint `/api/shutdown`, no con clic en la interfaz.

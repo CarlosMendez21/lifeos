@@ -17,6 +17,8 @@ export interface DialogContentProps {
   onOpenChange: (open: boolean) => void;
   title: React.ReactNode;
   description?: React.ReactNode;
+  /** Mantiene la descripción solo para lectores de pantalla (el cuerpo del diálogo ya la muestra). */
+  descriptionHidden?: boolean;
   children: React.ReactNode;
   footer?: React.ReactNode;
   size?: keyof typeof sizes;
@@ -24,7 +26,7 @@ export interface DialogContentProps {
 }
 
 /** Modal controlado con cabecera, cuerpo con scroll y pie opcional. */
-export function DialogContent({ open, onOpenChange, title, description, children, footer, size = 'md', className }: DialogContentProps) {
+export function DialogContent({ open, onOpenChange, title, description, descriptionHidden = false, children, footer, size = 'md', className }: DialogContentProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -40,7 +42,7 @@ export function DialogContent({ open, onOpenChange, title, description, children
             <div className="min-w-0">
               <DialogPrimitive.Title className="text-base font-semibold text-fg">{title}</DialogPrimitive.Title>
               {description ? (
-                <DialogPrimitive.Description className="mt-0.5 text-xs text-muted">{description}</DialogPrimitive.Description>
+                <DialogPrimitive.Description className={descriptionHidden ? 'sr-only' : 'mt-0.5 text-xs text-muted'}>{description}</DialogPrimitive.Description>
               ) : (
                 <DialogPrimitive.Description className="sr-only">Contenido del diálogo</DialogPrimitive.Description>
               )}
@@ -88,6 +90,8 @@ export function ConfirmDialog({
           {title}
         </span>
       }
+      description={description}
+      descriptionHidden
       size="sm"
       footer={
         <>

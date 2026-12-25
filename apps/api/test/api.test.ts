@@ -226,8 +226,25 @@ describe('Salud', () => {
     expect(created.status).toBe(201);
     const dup = await api('POST', '/api/exercises', { name: 'Sentadilla búlgara', muscleGroup: 'legs' });
     expect(dup.status).toBe(409);
+    expect(dup.body.error).toContain('Ya existe un ejercicio llamado «Sentadilla búlgara»');
+    const other = await api('POST', '/api/exercises', { name: 'Zancadas test', muscleGroup: 'legs' });
+    const renamed = await api('PATCH', `/api/exercises/${other.body.id}`, { name: 'Sentadilla búlgara' });
+    expect(renamed.status).toBe(409);
+    expect(renamed.body.error).toContain('Ya existe un ejercicio llamado');
     const del = await api('DELETE', `/api/exercises/${created.body.id}`);
     expect(del.status).toBe(200);
+  });
+
+  it('bloquea el borrado de un ejercicio en uso con un mensaje claro', async () => {
+    const ex = (await api('POST', '/api/exercises', { name: 'Ejercicio en uso', muscleGroup: 'legs' })).body;
+    const workout = await api('POST', '/api/workouts', { date: today, type: 'strength', exercises: [{ exerciseId: ex.id, sets: [{ reps: 10, weight: 40 }] }] });
+    expect(workout.status).toBe(201);
+    const blocked = await api('DELETE', `/api/exercises/${ex.id}`);
+    expect(blocked.status).toBe(409);
+    expect(blocked.body.error).toContain('«Ejercicio en uso»');
+    expect(blocked.body.error).toContain('está en uso en 1 entrenamiento');
+    expect((await api('DELETE', `/api/workouts/${workout.body.id}`)).status).toBe(200);
+    expect((await api('DELETE', `/api/exercises/${ex.id}`)).status).toBe(200);
   });
 
   it('registra entrenamientos, estadísticas y edición completa', async () => {

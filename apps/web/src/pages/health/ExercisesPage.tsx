@@ -14,7 +14,7 @@ import { ConfirmDialog, DialogContent } from '@/components/ui/dialog';
 import { TableWrap, THead, TBody, TR, TH, TD } from '@/components/ui/table';
 import { ChartCard, LineTrend } from '@/components/charts';
 
-function ExerciseFormDialog({ open, onOpenChange, exercise }: { open: boolean; onOpenChange: (o: boolean) => void; exercise: any | null }) {
+function ExerciseFormDialog({ open, onOpenChange, exercise, onCreated }: { open: boolean; onOpenChange: (o: boolean) => void; exercise: any | null; onCreated?: (exercise: any) => void }) {
   const [name, setName] = useState('');
   const [muscleGroup, setMuscleGroup] = useState('chest');
   const [unit, setUnit] = useState('kg');
@@ -32,7 +32,15 @@ function ExerciseFormDialog({ open, onOpenChange, exercise }: { open: boolean; o
 
   const save = useApiMutation(
     (payload: any) => (exercise ? api.patch(`/api/exercises/${exercise.id}`, payload) : api.post('/api/exercises', payload)),
-    { invalidate: INVALIDATE.health, successMessage: exercise ? 'Ejercicio actualizado' : 'Ejercicio creado', onSuccess: () => onOpenChange(false) },
+    {
+      invalidate: INVALIDATE.health,
+      successMessage: exercise ? 'Ejercicio actualizado' : 'Ejercicio creado',
+      onSuccess: (created: any) => {
+        onOpenChange(false);
+        if (!exercise && created?.id) onCreated?.(created);
+      },
+      onError: (err: any) => setError(err?.message || 'No se pudo guardar el ejercicio.'),
+    },
   );
 
   const submit = (e: React.FormEvent) => {
@@ -41,6 +49,7 @@ function ExerciseFormDialog({ open, onOpenChange, exercise }: { open: boolean; o
       setError('El nombre es obligatorio.');
       return;
     }
+    setError('');
     save.mutate({ name: name.trim(), muscleGroup, unit, notes: notes.trim() || null });
   };
 
@@ -63,7 +72,17 @@ function ExerciseFormDialog({ open, onOpenChange, exercise }: { open: boolean; o
     >
       <form id="exercise-form" onSubmit={submit} className="space-y-4" noValidate>
         <Field label="Nombre" required error={error}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej.: Press banca con barra" maxLength={80} autoFocus />
+          <Input
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (error) setError('');
+            }}
+            placeholder="Ej.: Press banca con barra"
+            maxLength={80}
+            autoFocus
+            aria-invalid={!!error}
+          />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Grupo muscular">
@@ -131,6 +150,11 @@ export default function ExercisesPage() {
   const remove = useApiMutation((id: string) => api.delete(`/api/exercises/${id}`), {
     invalidate: INVALIDATE.health,
     successMessage: 'Ejercicio eliminado',
+    onError: (err: any) => {
+      // Si el borrado se bloquea (ejercicio en uso), se avisa y se cierra la confirmación para dejar ver el aviso.
+      toast.error(err?.message || 'No se pudo eliminar el ejercicio.');
+      setToDelete(null);
+    },
     onSuccess: () => {
       setToDelete(null);
       if (selectedId === toDelete?.id) {
@@ -364,7 +388,7 @@ export default function ExercisesPage() {
         </div>
       )}
 
-      <ExerciseFormDialog open={formOpen} onOpenChange={setFormOpen} exercise={editing} />
+      <ExerciseFormDialog open={formOpen} onOpenChange={setFormOpen} exercise={editing} onCreated={(created) => select(created.id)} />
       <ConfirmDialog
         open={!!toDelete}
         onOpenChange={(o) => !o && setToDelete(null)}

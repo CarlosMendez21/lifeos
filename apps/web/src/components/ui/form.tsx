@@ -68,12 +68,21 @@ export function Field({
   className?: string;
   children: React.ReactNode;
 }) {
+  const autoId = React.useId();
+  let child = children;
+  let childId: string | undefined;
+  if (React.isValidElement(children) && (children.type === Input || children.type === Textarea || children.type === Select)) {
+    const existingId = (children.props as { id?: string }).id;
+    childId = existingId ?? autoId;
+    if (!existingId) child = React.cloneElement(children as React.ReactElement<{ id?: string }>, { id: autoId });
+  }
+  const labelFor = htmlFor ?? childId;
   return (
     <div className={cn('space-y-1.5', className)}>
       {(label || hint) && (
         <div className="flex items-center justify-between gap-2">
           {label ? (
-            <Label htmlFor={htmlFor}>
+            <Label htmlFor={labelFor}>
               {label}
               {required && <span className="text-danger"> *</span>}
             </Label>
@@ -83,7 +92,7 @@ export function Field({
           {hint && <span className="text-[11px] text-muted/80">{hint}</span>}
         </div>
       )}
-      {children}
+      {child}
       {error && (
         <p className="text-xs font-medium text-danger" role="alert">
           {error}

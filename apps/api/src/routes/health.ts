@@ -39,6 +39,15 @@ function round1(v: number): number {
   return Math.round(v * 10) / 10;
 }
 
+/** Evita nombres de ejercicio duplicados con un mensaje claro (en lugar del 409 genérico de base de datos). */
+async function assertExerciseNameFree(prisma: PrismaClient, name: string | null | undefined, excludeId?: string): Promise<void> {
+  if (!name) return;
+  const existing = await prisma.exercise.findFirst({ where: { name } });
+  if (existing && existing.id !== excludeId) {
+    throw new HttpError(409, `Ya existe un ejercicio llamado «${name}». Usa el existente de la biblioteca o escribe otro nombre.`);
+  }
+}
+
 async function resolveWorkoutExercises(prisma: PrismaClient, exercises: any[]): Promise<{ exerciseId: string; notes: string | null; sets: any[] }[]> {
   const resolved: { exerciseId: string; notes: string | null; sets: any[] }[] = [];
   for (const ex of exercises ?? []) {
@@ -111,7 +120,20 @@ export async function registerHealthRoutes(app: FastifyInstance, prisma: PrismaC
     searchFields: ['name', 'notes'],
     filterFields: ['muscleGroup'],
     defaultLimit: 500,
-    transformCreate: (data) => ({ ...data, unit: data.unit || 'kg' }),
+    transformCreate: async (data) => {
+      await assertExerciseNameFree(prisma, data.name);
+      return { ...data, unit: data.unit || 'kg' };
+    },
+    transformUpdate: async (data, ctx) => {
+      await assertExerciseNameFree(prisma, data.name, ctx.id);
+      return data;
+    },
+    beforeDelete: async (record, ctx) => {
+      const inUse = await ctx.prisma.workoutExercise.count({ where: { exerciseId: record.id } });
+      if (inUse > 0) {
+        throw new HttpError(409, `No se puede eliminar «${record.name}» porque está en uso en ${inUse} ${inUse === 1 ? 'entrenamiento' : 'entrenamientos'}.`);
+      }
+    },
   });
 
   // ───────── Rutinas ─────────
