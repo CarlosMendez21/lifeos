@@ -2,6 +2,12 @@
 
 **Versión:** 1.0.0 · **Fecha:** 25 de diciembre de 2026 · **Ubicación:** `C:\LifeOS`
 
+## Diálogo «Personalizar dashboard» cortado con texto ampliado (26 de diciembre de 2026)
+
+- **Causa**: el tamaño de texto de accesibilidad se aplica con `zoom` en `<html>`. El zoom no escala las unidades `vh`/`vw`, así que el límite `max-h-[92vh]` de los diálogos quedaba un 10–50 % más alto que la ventana y el pie («Guardar preferencias») se cortaba.
+- **Arreglo**: `--ui-zoom` en `<html>` y clases `.dialog-fit`, `.command-fit` y `.command-list-fit` en `index.css` que dividen `vh`/`vw` por ese valor. Afecta a todos los diálogos, al buscador `Ctrl+K` y al alto mínimo de la página.
+- **Comprobado** en Chromium con copia demo (1536×811, zoom 100/110/125/150 %): el diálogo de «Personalizar dashboard» cabe entero y centrado en todos los casos; captura al 110 % con cabecera y pie visibles.
+
 ## Lista de producto: acabado profesional (25 de diciembre de 2026)
 
 Revisión de la app contra la lista de «producto terminado» y añadido lo que faltaba (sin planes Pro ni emoticonos):

@@ -140,7 +140,7 @@ export function CommandPalette() {
             e.preventDefault();
             inputRef.current?.focus();
           }}
-          className="fixed left-1/2 top-[10vh] z-[80] w-[min(640px,calc(100vw-1.5rem))] -translate-x-1/2 animate-palette-in overflow-hidden rounded-2xl border border-line bg-card shadow-pop focus:outline-none"
+          className="command-fit fixed left-1/2 z-[80] -translate-x-1/2 animate-palette-in overflow-hidden rounded-2xl border border-line bg-card shadow-pop focus:outline-none"
         >
           <DialogPrimitive.Title className="sr-only">Buscador global</DialogPrimitive.Title>
           <div className="flex items-center gap-3 border-b border-line/70 px-4 py-3">
@@ -161,7 +161,7 @@ export function CommandPalette() {
             <kbd className="hidden shrink-0 rounded-md border border-line bg-elevated px-1.5 py-0.5 text-[10px] text-muted sm:block">Esc</kbd>
           </div>
 
-          <div ref={listRef} className="scrollbar-thin max-h-[min(56vh,440px)] overflow-y-auto p-2">
+          <div ref={listRef} className="command-list-fit scrollbar-thin overflow-y-auto p-2">
             {searching && isFetching && !data && <p className="px-3 py-6 text-center text-xs text-muted">Buscando…</p>}
             {searching && data && total === 0 && !isFetching && (
               <p className="px-3 py-6 text-center text-xs text-muted">Sin resultados para «{data.query}».</p>

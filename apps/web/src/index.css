@@ -83,7 +83,7 @@
   body {
     @apply bg-bg text-fg font-sans antialiased;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    min-height: 100vh;
+    min-height: calc(100vh / var(--ui-zoom, 1));
   }
   ::selection {
     background: rgb(var(--c-primary) / 0.35);
@@ -193,6 +193,18 @@
 /* Solo las tarjetas normales: si el elemento es un diálogo (fixed) o flotante, manda su posición. */
 .card-surface:not(.fixed):not(.absolute) {
   position: relative;
+}
+/* Con el zoom de texto, vh/vw no se escalan: se dividen por --ui-zoom para que los diálogos quepan en la ventana. */
+.dialog-fit {
+  max-height: calc(92vh / var(--ui-zoom, 1));
+  width: calc(100vw / var(--ui-zoom, 1) - 1.5rem);
+}
+.command-fit {
+  top: calc(10vh / var(--ui-zoom, 1));
+  width: min(640px, calc(100vw / var(--ui-zoom, 1) - 1.5rem));
+}
+.command-list-fit {
+  max-height: calc(min(56vh, 440px) / var(--ui-zoom, 1));
 }
 .card-surface {
   background-color: rgb(var(--c-card) / 0.78);

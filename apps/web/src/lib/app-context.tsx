@@ -33,6 +33,8 @@ export function AppProvider({ settings, profile, meta, children }: { settings: A
   const textScale = useUiStore((s) => s.textScale);
   useEffect(() => {
     document.documentElement.style.zoom = textScale === 1 ? '' : String(textScale);
+    // El zoom no ajusta las unidades vh/vw: los elementos que usan el tamaño de la ventana dividen por esta variable.
+    document.documentElement.style.setProperty('--ui-zoom', String(textScale));
   }, [textScale]);
 
   const contrast = useUiStore((s) => s.contrast);
