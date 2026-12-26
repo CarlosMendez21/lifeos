@@ -190,8 +190,11 @@
 }
 
 /* ───────── Superficie de tarjeta (cristal oscuro) ───────── */
-.card-surface {
+/* Solo las tarjetas normales: si el elemento es un diálogo (fixed) o flotante, manda su posición. */
+.card-surface:not(.fixed):not(.absolute) {
   position: relative;
+}
+.card-surface {
   background-color: rgb(var(--c-card) / 0.78);
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.045) 0%, rgb(255 255 255 / 0) 36%);
   -webkit-backdrop-filter: blur(14px) saturate(1.15);
