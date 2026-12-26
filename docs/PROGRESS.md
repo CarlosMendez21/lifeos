@@ -2,6 +2,12 @@
 
 **Versión:** 1.0.0 · **Fecha:** 25 de diciembre de 2026 · **Ubicación:** `C:\LifeOS`
 
+## Dashboard en media pantalla (26 de diciembre de 2026)
+
+- **Causa**: en ventanas de menos de 1024 px las tarjetas pequeñas ocupaban media fila (`sm:col-span-6`) mientras las medianas y grandes ocupaban la fila entera. Al mezclar tamaños quedaban tarjetas huérfanas con huecos al lado y texto apretado.
+- **Arreglo**: las tarjetas pequeñas pasan a fila completa por debajo de 1024 px (`col-span-12 lg:col-span-6 xl:col-span-4`). A media pantalla todas las tarjetas del área principal van en una columna, y la rejilla usa `grid-flow-row-dense` para rellenar huecos cuando se mezclan tamaños en pantallas grandes.
+- **Comprobado** en Chromium con copia demo: a 946 px de ancho todo va en una columna, sin huecos ni desbordamiento horizontal; a 1600 px el diseño es igual que antes.
+
 ## Diálogo «Personalizar dashboard» cortado con texto ampliado (26 de diciembre de 2026)
 
 - **Causa**: el tamaño de texto de accesibilidad se aplica con `zoom` en `<html>`. El zoom no escala las unidades `vh`/`vw`, así que el límite `max-h-[92vh]` de los diálogos quedaba un 10–50 % más alto que la ventana y el pie («Guardar preferencias») se cortaba.

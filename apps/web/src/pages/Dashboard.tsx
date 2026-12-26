@@ -25,8 +25,9 @@ import {
 import { AlertsWidget, MiniCalendarWidget, QuickNotesWidget, TodayTasksWidget } from '@/components/dashboard/rail';
 import { CustomizeDialog } from '@/components/dashboard/CustomizeDialog';
 
+// En pantallas medianas y pequeñas (media pantalla) todo va a una columna: se lee mejor y no quedan huecos.
 const SPAN: Record<string, string> = {
-  sm: 'col-span-12 sm:col-span-6 xl:col-span-4',
+  sm: 'col-span-12 lg:col-span-6 xl:col-span-4',
   md: 'col-span-12 lg:col-span-6',
   lg: 'col-span-12 xl:col-span-8',
   full: 'col-span-12',
@@ -205,7 +206,7 @@ export default function Dashboard() {
 
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
         <div className="min-w-0 flex-1">
-          <div className="grid grid-cols-12 gap-4">
+          <div className="grid grid-flow-row-dense grid-cols-12 gap-4">
             {mainWidgets.map((w, i) => {
               const def = DASHBOARD_WIDGETS.find((d) => d.key === w.widgetKey);
               const span = def?.key === 'kpis' ? 'col-span-12' : SPAN[w.size] ?? SPAN.md;
