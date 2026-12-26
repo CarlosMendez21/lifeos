@@ -29,6 +29,24 @@ export function AppProvider({ settings, profile, meta, children }: { settings: A
     document.documentElement.dataset.density = density;
   }, [density]);
 
+  // Accesibilidad: tamaño del texto, alto contraste y movimiento reducido (se recuerdan en este dispositivo).
+  const textScale = useUiStore((s) => s.textScale);
+  useEffect(() => {
+    document.documentElement.style.zoom = textScale === 1 ? '' : String(textScale);
+  }, [textScale]);
+
+  const contrast = useUiStore((s) => s.contrast);
+  useEffect(() => {
+    if (contrast === 'high') document.documentElement.dataset.contrast = 'high';
+    else delete document.documentElement.dataset.contrast;
+  }, [contrast]);
+
+  const reduceMotion = useUiStore((s) => s.reduceMotion);
+  useEffect(() => {
+    if (reduceMotion) document.documentElement.dataset.motion = 'reduced';
+    else delete document.documentElement.dataset.motion;
+  }, [reduceMotion]);
+
   // App de escritorio: avisa de que la ventana sigue abierta. Si deja de avisar, el servidor se apaga.
   useEffect(() => {
     if (!meta.packaged) return;

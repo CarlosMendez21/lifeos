@@ -656,7 +656,97 @@ html[data-density='compact'] .card-surface table th {
   padding-bottom: 0.4rem;
 }
 
+/* ───────── Accesibilidad: saltar al contenido ───────── */
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -5rem;
+  z-index: 100;
+  border-radius: 0.75rem;
+  background: rgb(var(--c-primary));
+  color: rgb(var(--c-primary-fg));
+  padding: 0.5rem 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.8);
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 1rem;
+  outline: 2px solid rgb(var(--c-fg));
+  outline-offset: 2px;
+}
+
+/* ───────── Accesibilidad: alto contraste ───────── */
+html[data-contrast='high'] {
+  --c-bg: 0 0 0;
+  --c-sidebar: 0 0 0;
+  --c-card: 8 10 12;
+  --c-elevated: 26 30 34;
+  --c-border: 150 170 180;
+  --c-fg: 255 255 255;
+  --c-muted: 214 224 228;
+  --c-primary: 70 230 210;
+  --c-primary-fg: 0 20 18;
+  --c-secondary: 255 190 110;
+  --c-success: 90 235 165;
+  --c-warning: 255 210 90;
+  --c-danger: 255 130 140;
+  --c-info: 120 215 255;
+}
+html[data-contrast='high'] .backdrop-root {
+  display: none;
+}
+html[data-contrast='high'] body {
+  background: rgb(var(--c-bg));
+}
+html[data-contrast='high'] .card-surface {
+  background-image: none;
+  background-color: rgb(var(--c-card));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-contrast='high'] .card-surface::before,
+html[data-contrast='high'] .shine::after,
+html[data-contrast='high'] .progress-fill {
+  display: none;
+}
+html[data-contrast='high'] header,
+html[data-contrast='high'] aside,
+html[data-contrast='high'] footer {
+  background-color: rgb(var(--c-bg)) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-contrast='high'] :where(a, button, summary, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 3px solid rgb(var(--c-primary));
+  outline-offset: 3px;
+}
+html[data-contrast='high'] .border-line\/60,
+html[data-contrast='high'] .border-line\/70 {
+  border-color: rgb(var(--c-border));
+}
+
 /* ───────── Accesibilidad: menos movimiento ───────── */
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion='reduced'] .shine::after {
+  display: none;
+}
+html[data-motion='reduced'] .card-surface::before,
+html[data-motion='reduced'] .progress-fill {
+  display: none;
+}
+html[data-motion='reduced'] .backdrop-root {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

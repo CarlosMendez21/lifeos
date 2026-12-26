@@ -65,6 +65,8 @@ namespace LifeOS
 
             CoreWebView2 core = _web.CoreWebView2;
             core.Settings.AreDevToolsEnabled = false;
+            // Los atajos de LifeOS (Ctrl+K, Ctrl+B, Ctrl+Shift+…) son para la página, no del navegador.
+            core.Settings.AreBrowserAcceleratorKeysEnabled = false;
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsSwipeNavigationEnabled = false;

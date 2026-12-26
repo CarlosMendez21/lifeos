@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Bell, BellRing, Check, Database, Download, FileJson, FileSpreadsheet, HardDriveDownload, Info, LayoutGrid, Palette, RotateCcw, Save, ShieldCheck, Upload, User } from 'lucide-react';
+import { Accessibility, Bell, BellRing, Check, Contrast, Database, Download, FileJson, FileSpreadsheet, HardDriveDownload, Info, Keyboard, LayoutGrid, Palette, RotateCcw, Save, ShieldCheck, Type, Upload, User, Wind } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   CHART_COLORS,
@@ -16,7 +16,8 @@ import { api } from '@/lib/api';
 import { INVALIDATE, useApiMutation } from '@/lib/hooks';
 import { useApp } from '@/lib/app-context';
 import { cn, numOrNull } from '@/lib/utils';
-import { useUiStore } from '@/stores/ui';
+import { TEXT_SCALES, useUiStore, type TextScale } from '@/stores/ui';
+import { SHORTCUT_GROUPS } from '@/lib/shortcuts';
 import { ErrorState, PageHeader, Stat } from '@/components/ui/misc';
 import { Button } from '@/components/ui/button';
 import { ColorPicker, Field, Input, Select, Switch, Textarea } from '@/components/ui/form';
@@ -25,6 +26,7 @@ import { DialogContent } from '@/components/ui/dialog';
 const TABS = [
   { key: 'perfil', label: 'Perfil', icon: User },
   { key: 'preferencias', label: 'Apariencia y preferencias', icon: Palette },
+  { key: 'accesibilidad', label: 'Accesibilidad', icon: Accessibility },
   { key: 'notificaciones', label: 'Notificaciones', icon: Bell },
   { key: 'datos', label: 'Datos y copias de seguridad', icon: Database },
 ] as const;
@@ -376,6 +378,125 @@ function PreferencesSection() {
   );
 }
 
+/* ───────────── Accesibilidad ───────────── */
+
+const TEXT_SCALE_OPTIONS: { value: TextScale; label: string; desc: string }[] = [
+  { value: 1, label: 'Normal', desc: '100 %' },
+  { value: 1.1, label: 'Grande', desc: '110 %' },
+  { value: 1.25, label: 'Muy grande', desc: '125 %' },
+  { value: 1.5, label: 'Enorme', desc: '150 %' },
+];
+
+function OptionButton({ active, title, desc, onClick }: { active: boolean; title: string; desc: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        'flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all',
+        active ? 'border-primary/50 bg-primary/[0.07] shadow-soft' : 'border-line/70 bg-elevated/30 hover:border-line',
+      )}
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium text-fg">{title}</span>
+        <span className="block text-[11px] text-muted">{desc}</span>
+      </span>
+      {active && <Check className="size-4 shrink-0 text-primary" />}
+    </button>
+  );
+}
+
+function AccessibilitySection() {
+  const textScale = useUiStore((s) => s.textScale);
+  const setTextScale = useUiStore((s) => s.setTextScale);
+  const increaseTextScale = useUiStore((s) => s.increaseTextScale);
+  const decreaseTextScale = useUiStore((s) => s.decreaseTextScale);
+  const contrast = useUiStore((s) => s.contrast);
+  const setContrast = useUiStore((s) => s.setContrast);
+  const reduceMotion = useUiStore((s) => s.reduceMotion);
+  const setReduceMotion = useUiStore((s) => s.setReduceMotion);
+  const resetAccessibility = useUiStore((s) => s.resetAccessibility);
+  const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
+  const isDefault = textScale === 1 && contrast === 'normal' && !reduceMotion;
+  const scaleIndex = TEXT_SCALES.indexOf(textScale);
+
+  return (
+    <div className="grid grid-cols-12 gap-4">
+      <div className="col-span-12 space-y-4 xl:col-span-7">
+        <Card title="Tamaño del texto" description="Amplía toda la interfaz sin cambiar la configuración de Windows. Se recuerda en este dispositivo." icon={<Type />}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {TEXT_SCALE_OPTIONS.map((o) => (
+              <OptionButton key={o.value} active={textScale === o.value} title={o.label} desc={o.desc} onClick={() => setTextScale(o.value)} />
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[11px] text-muted">Atajos: Ctrl + Shift + «+» para aumentar, «−» para reducir y «0» para volver a 100 %.</p>
+            <div className="flex items-center gap-1.5">
+              <Button type="button" variant="secondary" size="sm" onClick={decreaseTextScale} disabled={scaleIndex <= 0} aria-label="Reducir el tamaño del texto">
+                Reducir
+              </Button>
+              <span className="min-w-[52px] text-center text-xs font-medium tabular-nums text-fg">{Math.round(textScale * 100)} %</span>
+              <Button type="button" variant="secondary" size="sm" onClick={increaseTextScale} disabled={scaleIndex >= TEXT_SCALES.length - 1} aria-label="Aumentar el tamaño del texto">
+                Aumentar
+              </Button>
+            </div>
+          </div>
+        </Card>
+
+        <Card title="Contraste" description="El alto contraste usa fondo negro, bordes marcados, texto más claro y quita los efectos de cristal." icon={<Contrast />}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <OptionButton active={contrast === 'normal'} title="Contraste normal" desc="Colores y transparencias de siempre" onClick={() => setContrast('normal')} />
+            <OptionButton active={contrast === 'high'} title="Alto contraste" desc="Máxima legibilidad" onClick={() => setContrast('high')} />
+          </div>
+          <p className="mt-3 text-[11px] text-muted">Atajo: Ctrl + Shift + H.</p>
+        </Card>
+
+        <Card title="Movimiento" description="Quita animaciones, destellos y el fondo animado para una lectura más tranquila." icon={<Wind />}>
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-line/60 bg-elevated/30 px-4 py-3">
+            <div>
+              <p className="text-sm font-medium text-fg">Reducir animaciones</p>
+              <p className="text-[11px] text-muted">También se aplica solo si tienes activado «Reducir movimiento» en Windows.</p>
+            </div>
+            <Switch checked={reduceMotion} onCheckedChange={setReduceMotion} aria-label="Reducir animaciones" />
+          </div>
+          <p className="mt-3 text-[11px] text-muted">Atajo: Ctrl + Shift + M.</p>
+        </Card>
+      </div>
+
+      <div className="col-span-12 space-y-4 xl:col-span-5">
+        <Card title="Atajos de teclado" description="Muévete por LifeOS sin ratón. Pulsa «?» o F1 en cualquier pantalla." icon={<Keyboard />}>
+          <ul className="space-y-1.5">
+            {SHORTCUT_GROUPS.flatMap((g) => g.items)
+              .slice(0, 6)
+              .map((item) => (
+                <li key={item.label} className="flex items-center justify-between gap-3 text-[13px]">
+                  <span className="text-fg">{item.label}</span>
+                  <span className="flex shrink-0 items-center gap-1">
+                    {item.keys.map((k) => (
+                      <kbd key={k} className="whitespace-nowrap rounded-md border border-line bg-elevated px-1.5 py-0.5 text-[10px] text-muted">
+                        {k}
+                      </kbd>
+                    ))}
+                  </span>
+                </li>
+              ))}
+          </ul>
+          <Button type="button" variant="secondary" className="mt-4 w-full" onClick={() => setShortcutsOpen(true)}>
+            <Keyboard /> Ver todos los atajos
+          </Button>
+        </Card>
+
+        <Card title="Restablecer accesibilidad" description="Vuelve al texto normal, contraste normal y animaciones activas." icon={<RotateCcw />}>
+          <Button type="button" variant="secondary" className="w-full" onClick={resetAccessibility} disabled={isDefault}>
+            <RotateCcw /> Volver a los valores por defecto
+          </Button>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
 /* ───────────── Notificaciones ───────────── */
 
 const NOTIFICATION_TOGGLES: { key: 'notificationsEnabled' | 'notifyExams' | 'notifyTasks' | 'notifyProjects' | 'notifyEvents' | 'notifyHabits' | 'notifyBudgets'; label: string; desc: string }[] = [
@@ -721,9 +842,31 @@ function DataSection() {
 
 /* ───────────── Página ───────────── */
 
+function tabFromKey(value: string | null): TabKey | null {
+  return TABS.some((t) => t.key === value) ? (value as TabKey) : null;
+}
+
 export default function SettingsPage() {
   const { meta, profile, settings, demo } = useApp();
-  const [tab, setTab] = useState<TabKey>('perfil');
+  const [params, setParams] = useSearchParams();
+  const [tab, setTab] = useState<TabKey>(() => tabFromKey(params.get('tab')) ?? 'perfil');
+
+  useEffect(() => {
+    const fromUrl = tabFromKey(params.get('tab'));
+    if (fromUrl) setTab(fromUrl);
+  }, [params]);
+
+  const selectTab = (key: TabKey) => {
+    setTab(key);
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('tab', key);
+        return next;
+      },
+      { replace: true },
+    );
+  };
 
   return (
     <div className="space-y-5 animate-fade-in">
@@ -747,7 +890,8 @@ export default function SettingsPage() {
             <button
               key={t.key}
               type="button"
-              onClick={() => setTab(t.key)}
+              onClick={() => selectTab(t.key)}
+              aria-pressed={tab === t.key}
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors [&_svg]:size-3.5',
                 tab === t.key ? 'border-primary/40 bg-primary/10 text-primary' : 'border-line/70 bg-card text-muted hover:text-fg',
@@ -766,6 +910,8 @@ export default function SettingsPage() {
         <ProfileSection />
       ) : tab === 'preferencias' ? (
         <PreferencesSection />
+      ) : tab === 'accesibilidad' ? (
+        <AccessibilitySection />
       ) : tab === 'notificaciones' ? (
         <NotificationsSection />
       ) : (

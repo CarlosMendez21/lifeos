@@ -15,6 +15,7 @@ import {
   GraduationCap,
   HeartPulse,
   Home,
+  Keyboard,
   LayoutGrid,
   ListTodo,
   Menu,
@@ -46,6 +47,8 @@ import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/compone
 import { formatDateTimeLocal } from '@/lib/utils';
 import { Backdrop } from './Backdrop';
 import { CommandPalette } from './CommandPalette';
+import { ShortcutsDialog } from './ShortcutsDialog';
+import { useGlobalShortcuts } from '@/lib/use-global-shortcuts';
 
 // ───────────────────────── Navegación ─────────────────────────
 
@@ -185,7 +188,7 @@ function LogoMark({ className }: { className?: string }) {
 
 function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNavigate?: () => void; onClose?: () => void }) {
   const { pathname } = useLocation();
-  const { expandedGroups, toggleGroup, toggleSidebar } = useUiStore();
+  const { expandedGroups, toggleGroup, toggleSidebar, setShortcutsOpen } = useUiStore();
   const { meta, profile } = useApp();
   const { data: notifData } = useApi<NotificationsResponse>('/api/notifications?limit=30', { refetchInterval: 60000 });
   const unreadCount = notifData?.unreadCount ?? 0;
@@ -395,6 +398,23 @@ function SidebarContent({ collapsed, onNavigate, onClose }: { collapsed: boolean
       </nav>
 
       <div className="border-t border-line/60 px-3 py-3">
+        <button
+          type="button"
+          onClick={() => setShortcutsOpen(true)}
+          title={collapsed ? 'Atajos de teclado (? o F1)' : 'Ver todos los atajos de teclado'}
+          className={cn(
+            'mb-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-sm font-medium text-muted transition-all duration-200 ease-smooth hover:-translate-y-px hover:border-line/60 hover:bg-elevated/70 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+            collapsed && 'justify-center px-2',
+          )}
+        >
+          <Keyboard className="size-[19px] shrink-0" />
+          {!collapsed && (
+            <>
+              <span className="flex-1 text-left">Atajos de teclado</span>
+              <kbd className="rounded-md border border-line bg-elevated px-1.5 py-0.5 text-[10px] text-muted">?</kbd>
+            </>
+          )}
+        </button>
         <NavLink
           to="/configuracion"
           onClick={onNavigate}
@@ -754,6 +774,12 @@ function Topbar() {
 export function Shell() {
   const { sidebarCollapsed, mobileNavOpen, setMobileNavOpen } = useUiStore();
   const location = useLocation();
+  const meta = usePageMeta();
+  useGlobalShortcuts();
+
+  useEffect(() => {
+    document.title = meta.title === 'LifeOS' ? 'LifeOS' : `${meta.title} · LifeOS`;
+  }, [meta.title]);
 
   useEffect(() => {
     setMobileNavOpen(false);
@@ -770,6 +796,9 @@ export function Shell() {
 
   return (
     <div className="relative min-h-screen">
+      <a href="#contenido" className="skip-link">
+        Saltar al contenido
+      </a>
       <Backdrop />
       <aside
         className={cn(
@@ -791,7 +820,10 @@ export function Shell() {
 
       <div className={cn('relative z-10 flex min-h-screen flex-col transition-[padding] duration-300 ease-smooth', sidebarCollapsed ? 'lg:pl-[78px]' : 'lg:pl-[268px]')}>
         <Topbar />
-        <main className="mx-auto w-full max-w-[1680px] flex-1 px-4 py-5 sm:px-6 lg:px-8">
+        <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-[1680px] flex-1 px-4 py-5 focus:outline-none sm:px-6 lg:px-8">
+          <p aria-live="polite" aria-atomic="true" className="sr-only">
+            {meta.title}
+          </p>
           <div key={location.pathname} className="page-enter">
             <Outlet />
           </div>
@@ -804,6 +836,7 @@ export function Shell() {
         </footer>
       </div>
       <CommandPalette />
+      <ShortcutsDialog />
     </div>
   );
 }

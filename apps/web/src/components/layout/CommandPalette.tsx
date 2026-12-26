@@ -24,6 +24,7 @@ interface Entry {
   title: string;
   subtitle?: string;
   to: string;
+  action?: () => void;
 }
 
 /**
@@ -33,6 +34,7 @@ interface Entry {
 export function CommandPalette() {
   const open = useUiStore((s) => s.commandOpen);
   const setOpen = useUiStore((s) => s.setCommandOpen);
+  const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -61,7 +63,12 @@ export function CommandPalette() {
 
   const entries = useMemo<Entry[]>(() => {
     if (debounced.length < 2) {
-      return QUICK_LINKS.map((l) => ({ key: `nav-${l.to}`, group: 'Ir a', title: l.label, subtitle: l.hint, to: l.to }));
+      const nav: Entry[] = QUICK_LINKS.map((l) => ({ key: `nav-${l.to}`, group: 'Ir a', title: l.label, subtitle: l.hint, to: l.to }));
+      const actions: Entry[] = [
+        { key: 'action-shortcuts', group: 'Acciones', title: 'Ver atajos de teclado', subtitle: '? o F1', to: '#', action: () => setShortcutsOpen(true) },
+        { key: 'action-a11y', group: 'Acciones', title: 'Ajustes de accesibilidad', subtitle: 'Tamaño de texto, contraste, movimiento', to: '/configuracion?tab=accesibilidad' },
+      ];
+      return [...nav, ...actions];
     }
     const out: Entry[] = [];
     for (const g of data?.groups ?? []) {
@@ -70,7 +77,7 @@ export function CommandPalette() {
       }
     }
     return out;
-  }, [debounced, data]);
+  }, [debounced, data, setShortcutsOpen]);
 
   const groups = useMemo(() => {
     const out: { name: string; items: { entry: Entry; index: number }[] }[] = [];
@@ -94,7 +101,8 @@ export function CommandPalette() {
 
   const go = (entry: Entry) => {
     setOpen(false);
-    navigate(entry.to);
+    if (entry.action) entry.action();
+    else navigate(entry.to);
   };
 
   const goAll = () => {

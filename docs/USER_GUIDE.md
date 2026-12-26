@@ -83,6 +83,30 @@ Si es la primera vez que lo pruebas y no quieres llenar tus datos reales, usa `n
 
 El fondo animado (ondas, luces y destellos) y los destellos de las tarjetas se desactivan solos si el sistema tiene activada la opción «reducir movimiento».
 
+## Atajos de teclado y accesibilidad
+
+**Atajos de teclado.** Pulsa **?** o **F1** en cualquier pantalla, o el botón **Atajos de teclado** de la barra lateral, para ver la lista completa. No se activan mientras escribes en un campo.
+
+| Atajo | Acción |
+| --- | --- |
+| Ctrl + K | Abrir el buscador global |
+| ? o F1 | Ver la lista de atajos |
+| G y luego I / S / E / N / H / C / V / A | Ir a Inicio, Salud, Estudios, Negocios, Hábitos, Calendario, Notificaciones o Configuración |
+| Ctrl + B | Contraer o expandir el menú lateral |
+| Ctrl + Shift + D | Cambiar la densidad (cómoda o compacta) |
+| Ctrl + Shift + + / − / 0 | Aumentar, reducir o restablecer el tamaño del texto |
+| Ctrl + Shift + H | Activar o quitar el alto contraste |
+| Ctrl + Shift + M | Reducir o restaurar las animaciones |
+| Esc | Cerrar diálogos y menús |
+
+**Accesibilidad** (Configuración → Accesibilidad):
+
+- **Tamaño del texto**: 100 %, 110 %, 125 % o 150 %. Amplía toda la interfaz sin tocar la escala de Windows.
+- **Alto contraste**: fondo negro, bordes marcados, texto más claro y sin efectos de cristal ni fondo animado.
+- **Reducir animaciones**: quita animaciones, destellos y el fondo en movimiento. LifeOS ya respeta «Reducir movimiento» si lo tienes activado en Windows.
+- Estas opciones se recuerdan en este dispositivo. El botón «Volver a los valores por defecto» las restablece.
+- Con teclado puedes recorrer toda la interfaz con **Tab**; al pulsar Tab al entrar en una página aparece **Saltar al contenido**, que lleva directamente al contenido principal. Cada página actualiza el título de la ventana y lo anuncia a lectores de pantalla.
+
 ## Instalar como app del navegador (opcional)
 
 Si abres LifeOS en Edge o Chrome (`http://127.0.0.1:8787`), el menú del navegador permite «Instalar esta aplicación» o «Aplicaciones → Instalar LifeOS»: se crea un acceso directo con el logo que abre LifeOS en su propia ventana, sin barra de direcciones. `LifeOS.exe` ya abre una ventana nativa propia (WebView2) con su icono, sin usar Chrome ni Edge.
