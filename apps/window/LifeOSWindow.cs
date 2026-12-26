@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
@@ -32,9 +33,10 @@ namespace LifeOS
             StartPosition = FormStartPosition.CenterScreen;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
+            // La ventana es consciente del DPI: el área de trabajo y los tamaños van en píxeles reales.
             Rectangle area = Screen.PrimaryScreen.WorkingArea;
-            int w = Math.Min(1480, Math.Max(1024, area.Width - 40));
-            int h = Math.Min(940, Math.Max(640, area.Height - 40));
+            int w = Math.Min(1480, Math.Max(1024, area.Width - 80));
+            int h = Math.Min(980, Math.Max(640, area.Height - 80));
             ClientSize = new Size(w, h);
             MinimumSize = new Size(960, 640);
 
@@ -136,9 +138,28 @@ namespace LifeOS
 
     internal static class Program
     {
+        [DllImport("user32.dll")]
+        private static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetProcessDPIAware();
+
+        // Sin esto, Windows estira la ventana en pantallas al 125 %, 150 %… y todo se ve borroso.
+        private static void EnableDpiAwareness()
+        {
+            try
+            {
+                // PER_MONITOR_AWARE_V2 = -4
+                if (SetProcessDpiAwarenessContext(new IntPtr(-4))) return;
+            }
+            catch { }
+            try { SetProcessDPIAware(); } catch { }
+        }
+
         [STAThread]
         private static int Main(string[] args)
         {
+            EnableDpiAwareness();
             string url = "http://127.0.0.1:8787";
             string data = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "webview2");
             for (int i = 0; i < args.Length; i++)
