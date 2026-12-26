@@ -5,7 +5,7 @@
 | Requisito | Detalle |
 | --- | --- |
 | Sistema | Windows 10/11 (el `.exe` es para Windows 64 bits; el código también funciona en macOS y Linux) |
-| Navegador | Edge o Chrome recomendados (para la ventana de app); cualquier navegador moderno sirve |
+| Navegador | No hace falta para `LifeOS.exe`: usa una ventana nativa con WebView2 (incluido en Windows 11). Si el PC no tiene WebView2, se usa Edge o Chrome en modo app; cualquier navegador moderno sirve |
 | Para usar `LifeOS.exe` | **Nada más**: no requiere Node ni instalación |
 | Para desarrollar o reconstruir | Node.js **20 o superior** (probado con Node 24.22.1) y npm |
 | Espacio en disco | ~67 MB para `LifeOS.exe`; ~500 MB con dependencias de desarrollo |
@@ -14,7 +14,7 @@
 ## Uso directo: LifeOS.exe (recomendado)
 
 1. Haz doble clic en **`C:\LifeOS\LifeOS.exe`**.
-2. La primera vez tarda un par de segundos en preparar la base de datos (se crea `data\lifeos.db` junto al ejecutable) y se abre una **ventana propia de aplicación** con el icono de LifeOS (sin pestañas ni barra de direcciones, usando Edge o Chrome). Si no hay ninguno, se abre el navegador predeterminado en `http://127.0.0.1:8787`.
+2. La primera vez tarda un par de segundos en preparar la base de datos (se crea `data\lifeos.db` junto al ejecutable) y se abre una **ventana nativa propia** con el icono de LifeOS (sin barra de direcciones ni pestañas y sin abrir Chrome; usa el motor WebView2 de Windows). Si el PC no tiene WebView2, se abre con Edge o Chrome en modo app y, si no hay ninguno, en el navegador predeterminado en `http://127.0.0.1:8787`.
 3. Completa el asistente inicial. A partir de ahí, cada doble clic abre la app al instante.
 4. Si haces doble clic con LifeOS ya en marcha, solo se abre otra ventana (no se lanza un segundo servidor).
 5. Para **cerrar LifeOS por completo**, pulsa **Salir de LifeOS** al final de la barra lateral (detiene el servidor y muestra un aviso de cierre). Si solo cierras la ventana, el servidor se apaga solo en unos 3 minutos. Al arrancar se crea una copia automática en `backups/` como máximo una vez cada 20 horas (se conservan las 14 últimas).
@@ -156,7 +156,8 @@ PORT="8787"
 | --- | --- | --- |
 | Al hacer doble clic en `LifeOS.exe` no aparece nada | Puertos ocupados por otro programa o error al arrancar | Revisa `data\lifeos.log`; cierra el programa que use el 8787 o define `PORT` |
 | SmartScreen avisa al abrir el `.exe` en otro PC | Ejecutable sin firma de pago | «Más información → Ejecutar de todas formas» (el archivo es local y no descarga nada) |
-| Cierro la ventana y el proceso tarda en cerrarse | El servidor espera hasta 3 minutos por si vuelves a abrir la ventana | Espera un momento, pulsa «Salir de LifeOS» o usa el Administrador de tareas |
+| Cierro la ventana y el proceso tarda en cerrarse | El servidor espera hasta 3 minutos por si vuelves a abrir la ventana | Espera un momento, pulsa «Salir de LifeOS» (apaga el servidor y cierra la ventana) o usa el Administrador de tareas |
+| La ventana se abre como página de Chrome | El PC no tiene WebView2 y se usó el respaldo del navegador | Instala el runtime de WebView2 (gratis, de Microsoft) o Edge; `data\lifeos.log` indica qué se usó |
 | Quiero empezar de cero con el `.exe` | Datos antiguos | Cierra LifeOS, guarda/renombra `data\lifeos.db` y vuelve a abrir `LifeOS.exe` (se crea una BD nueva) |
 | «No se ha encontrado Node.js» al abrir el `.cmd` | Node no está en el PATH | Instala Node 20+ y cierra y abre la ventana (o usa `LifeOS.exe`) |
 | La web carga pero muestra «No se pudo iniciar LifeOS» | La API no está en marcha | Ejecuta `npm run launch` o `npm run dev`; comprueba `http://127.0.0.1:8787/api/health` |

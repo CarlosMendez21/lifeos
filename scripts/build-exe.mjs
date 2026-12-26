@@ -101,6 +101,23 @@ await esbuild({
 });
 console.log(`  ✓ lifeos-server.cjs (${(fs.statSync(path.join(workDir, 'lifeos-server.cjs')).size / 1024 / 1024).toFixed(1)} MB)`);
 
+// 6b. Ventana nativa de Windows (WebView2): LifeOSWindow.exe y sus DLL
+console.log('\n▶ Compilando la ventana nativa (WebView2)…');
+run('node', ['scripts/build-window.mjs'], root);
+const windowSrcDir = path.join(root, 'build', 'window');
+const windowDstDir = path.join(workDir, 'window');
+fs.mkdirSync(windowDstDir, { recursive: true });
+const windowFiles = ['LifeOSWindow.exe', 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll'];
+for (const file of windowFiles) {
+  const from = path.join(windowSrcDir, file);
+  if (!fs.existsSync(from)) {
+    console.error(`✗ Falta ${file} de la ventana nativa.`);
+    process.exit(1);
+  }
+  fs.copyFileSync(from, path.join(windowDstDir, file));
+}
+console.log('  ✓ ventana nativa lista');
+
 // 7. package.json para pkg (recursos incluidos en el snapshot)
 fs.writeFileSync(
   path.join(workDir, 'package.json'),
@@ -111,7 +128,7 @@ fs.writeFileSync(
       private: true,
       bin: 'lifeos-server.cjs',
       pkg: {
-        assets: ['web/**/*', 'prisma/init.sql', 'prisma/schema.prisma', 'prisma/query_engine-windows.dll.node'],
+        assets: ['web/**/*', 'window/*', 'prisma/init.sql', 'prisma/schema.prisma', 'prisma/query_engine-windows.dll.node'],
         targets: ['node22-win-x64'],
       },
     },

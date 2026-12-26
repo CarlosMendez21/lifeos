@@ -85,7 +85,7 @@ El fondo animado (ondas, luces y destellos) y los destellos de las tarjetas se d
 
 ## Instalar como app del navegador (opcional)
 
-Si abres LifeOS en Edge o Chrome (`http://127.0.0.1:8787`), el menú del navegador permite «Instalar esta aplicación» o «Aplicaciones → Instalar LifeOS»: se crea un acceso directo con el logo que abre LifeOS en su propia ventana, sin barra de direcciones. En `LifeOS.exe` esto ya viene incluido.
+Si abres LifeOS en Edge o Chrome (`http://127.0.0.1:8787`), el menú del navegador permite «Instalar esta aplicación» o «Aplicaciones → Instalar LifeOS»: se crea un acceso directo con el logo que abre LifeOS en su propia ventana, sin barra de direcciones. `LifeOS.exe` ya abre una ventana nativa propia (WebView2) con su icono, sin usar Chrome ni Edge.
 
 ## Buenas prácticas
 

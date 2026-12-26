@@ -8,7 +8,7 @@ LifeOS es una aplicación **local-first** para organizar tu vida en un único da
 
 Haz doble clic en **`C:\LifeOS\LifeOS.exe`**. No hace falta abrir una terminal ni tener Node instalado: el ejecutable (66,7 MB) incluye la aplicación completa (servidor, web compilada, base de datos SQLite y motor de Prisma) y lleva su propio icono.
 
-- Se abre en una **ventana propia de aplicación** (sin pestañas ni barra de direcciones) con el logo de LifeOS en la ventana y en la barra de tareas.
+- Se abre en una **ventana nativa propia** de Windows (WebView2), sin barra de direcciones ni pestañas y sin abrir Chrome, con el logo de LifeOS en la ventana y en la barra de tareas. Solo si el PC no tiene WebView2 se usa Edge o Chrome en modo app.
 - La primera vez crea la base de datos en `C:\LifeOS\data\lifeos.db` (junto al ejecutable) y muestra el asistente inicial.
 - Si haces doble clic otra vez con LifeOS ya abierto, solo se abre una ventana nueva (instancia única).
 - Para cerrar la aplicación por completo: **Salir de LifeOS**, al final de la barra lateral (si solo cierras la ventana, se apaga sola en unos minutos).
